@@ -71,6 +71,22 @@
             color: #ddd;
             font-weight: 300;
         }
+        /* 解锁目标进度条 */
+        .unlock-target-bar {
+            flex-shrink: 0;
+            padding: 4px 16px;
+            background: rgba(12, 16, 24, 0.92);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            color: #ffd35c;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .unlock-target-bar.done {
+            color: #7ee787;
+        }
         /* 左上角玩家血条（固定长度） */
         .arena-lvl {
             color: #ffd700;
@@ -238,6 +254,7 @@
         }
         /* 新武器解锁提示条 */
         .unlock-tip {
+            grid-column: 1 / -1;
             background: rgba(255, 215, 80, 0.15);
             border: 1px solid rgba(255, 215, 80, 0.5);
             color: #ffd700;
@@ -260,15 +277,17 @@
             backdrop-filter: blur(2px);
         }
         .arena-modal {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
-            padding: 24px 28px;
+            background: rgba(10, 14, 20, 0.82);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 8px;
+            padding: 20px 24px;
             max-width: 480px;
             width: 90%;
-            max-height: 80vh;
+            max-height: calc(100% - 24px);
             overflow-y: auto;
             box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+            box-sizing: border-box;
         }
         .arena-modal h2 {
             margin: 0 0 4px 0;
@@ -283,30 +302,36 @@
             margin-bottom: 16px;
         }
         .gun-list {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
-            margin-top: 4px;
-            max-height: 46vh;
+            margin-top: 0;
+            flex: 1 1 auto;
+            min-height: 0;
             overflow-y: auto;
-            /* 隐藏滚动条但保留滚动 */
-            scrollbar-width: none;
-            -ms-overflow-style: none;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
         }
         .gun-list::-webkit-scrollbar {
-            display: none;
+            width: 4px;
+        }
+        .gun-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 2px;
         }
         .gun-card {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 12px 16px;
+            gap: 12px;
+            padding: 10px 14px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 4px;
             background: transparent;
             cursor: pointer;
             transition: all 0.2s ease;
             color: #ddd;
+            min-width: 0;
         }
         .gun-card:hover {
             border-color: rgba(255, 255, 255, 0.5);
@@ -320,6 +345,7 @@
         }
         .gun-card .info {
             flex: 1;
+            min-width: 0;
         }
         .gun-card .name {
             font-weight: 400;
@@ -330,6 +356,10 @@
             font-size: 12px;
             color: #888;
             margin-top: 2px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
         .gun-card .stats {
             display: flex;
@@ -351,23 +381,37 @@
             background: #4da3ff;
             color: #fff;
         }
+        .gun-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .gun-card.locked:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            background: transparent;
+            transform: none;
+        }
+        .gun-card.locked .badge {
+            color: #888;
+            border-color: rgba(255, 255, 255, 0.12);
+        }
         /* 操作方式选择 */
         .control-mode-list {
-            display: flex;
-            flex-direction: column;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
         .control-mode-card {
             display: flex;
             flex-direction: column;
             gap: 2px;
-            padding: 10px 14px;
+            padding: 8px 12px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 4px;
             background: transparent;
             cursor: pointer;
             transition: all 0.2s ease;
             color: #ddd;
+            min-width: 0;
         }
         .control-mode-card:hover {
             border-color: rgba(255, 255, 255, 0.5);
@@ -379,12 +423,13 @@
             box-shadow: 0 0 12px rgba(77, 163, 255, 0.25);
         }
         .control-mode-card .cm-title {
-            font-size: 14px;
+            font-size: 13px;
             color: #fff;
         }
         .control-mode-card .cm-desc {
-            font-size: 12px;
+            font-size: 11px;
             color: #888;
+            line-height: 1.35;
         }
         .auto-fire-opt {
             display: flex;
@@ -401,6 +446,8 @@
             border-radius: 10px;
             font-size: 10px;
             color: #888;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .gun-manage-list {
             display: flex;
@@ -586,75 +633,71 @@
             border-color: #fff;
             color: #fff;
         }
-        .arena-config {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, 0.85);
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 16px 20px;
+        /* 首页模式：隐藏对局 HUD 与解锁目标条 */
+        .arena-root.home-mode .arena-header,
+        .arena-root.home-mode .unlock-target-bar {
+            display: none !important;
+        }
+        /* 首页弹窗：固定头尾、中间列表滚动 */
+        .arena-modal.home-modal {
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            z-index: 20;
-            backdrop-filter: blur(4px);
+            overflow: hidden;
+            max-width: 760px;
+            width: min(760px, 92%);
+            max-height: calc(100% - 24px);
+            padding: 20px 24px;
         }
-        .arena-config-title {
-            font-weight: 300;
-            font-size: 14px;
-            color: #ccc;
-            letter-spacing: 1px;
-        }
-        .arena-config-item {
+        .home-header {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+            flex-shrink: 0;
         }
-        .arena-config-item label {
-            font-size: 12px;
-            color: #888;
-        }
-        .arena-config-actions {
+        .home-header-actions {
             display: flex;
             gap: 8px;
-            justify-content: flex-end;
+            flex-shrink: 0;
         }
-        input[type="range"] {
-            -webkit-appearance: none;
-            background: transparent;
+        .arena-modal .home-sub {
+            margin: 0 0 10px 0;
+            flex-shrink: 0;
+        }
+        .home-footer {
+            flex-shrink: 0;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .arena-modal .control-mode-label {
+            margin: 0 0 6px 0;
+            font-size: 12px;
+        }
+        .auto-fire-opt {
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        .home-start-row {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .home-selected-tip {
+            font-size: 12px;
+            color: #9fb6cc;
+            letter-spacing: 0.5px;
+        }
+        .home-start-btn {
+            margin-top: 0;
             width: 100%;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 1px;
-            outline: none;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #fff;
-            border: 1px solid #aaa;
-            cursor: pointer;
-        }
-        .arena-config-actions .arena-btn-secondary {
-            font-size: 11px;
-        }
-        #btnConfigToggle {
-            margin-left: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            background: transparent;
-            color: #888;
-            padding: 2px 10px;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 13px;
-            transition: all .15s;
-        }
-        #btnConfigToggle:hover {
-            border-color: #fff;
-            color: #fff;
+            max-width: 320px;
+            padding: 10px 40px;
+            font-size: 15px;
         }
 
         /* 响应式微调 */
@@ -673,6 +716,20 @@
                 padding: 16px 16px;
                 max-width: 95%;
             }
+            .arena-modal.home-modal {
+                width: 96%;
+                max-height: calc(100% - 16px);
+                padding: 14px;
+            }
+            .gun-list {
+                grid-template-columns: 1fr;
+            }
+            .control-mode-list {
+                grid-template-columns: 1fr;
+            }
+            .home-start-btn {
+                max-width: 100%;
+            }
             .form-grid {
                 grid-template-columns: 1fr;
             }
@@ -681,7 +738,7 @@
             }
             .gun-card {
                 padding: 10px 12px;
-                flex-wrap: wrap;
+                gap: 10px;
             }
             .arena-upgrade-item {
                 flex-direction: column;
@@ -891,7 +948,7 @@
                 const baseTypes = []
                 if (ENEMY_CFG.enabled.melee !== false) baseTypes.push('melee')
                 if (ENEMY_CFG.enabled.ranged !== false) baseTypes.push('ranged')
-                if (baseTypes.length === 0) return 'melee'
+                if (baseTypes.length === 0) return null // 基础敌人全部禁用：不再强行生成近战怪
                 return baseTypes[randInt(0, baseTypes.length - 1)]
             }
             const MAX_PIERCE = 5
@@ -900,16 +957,56 @@
             const MAX_LIFE_STEAL = 2.0
             const MAX_STEAL_LEVEL = 3
             const STEAL_CHANCES = [0, 0.10, 0.25, 0.50]
-            const STEAL_ATK_BONUS = 0.5
+            // 攻击力百分比成长参数（集中配置便于调整；所有武器按相同百分比成长）
+            const ATK_LEVEL_PCT_BASE = 0.06 // 升级奖励：基础 +6%
+            const ATK_LEVEL_PCT_PER_WAVE = 0.005 // 升级奖励：随波次追加 +0.5%/波
+            const ATK_CARD_PCT_MIN = 0.08 // 攻击力卡：+8%~15%
+            const ATK_CARD_PCT_MAX = 0.15
+            const STEAL_ATK_PCT = 0.012 // 攻击力吸取：每次触发 +1.2%
+            const STEAL_PROCS_BASE = 8 // 攻击力吸取：每波基础上限
+            const STEAL_PROCS_PER_WAVES = 5 // 攻击力吸取：每 5 波上限 +1
+            // 属性卡/战斗参数（集中配置便于调整）
+            const EXTRA_ATTACK_DMG_MUL = 0.6 // 额外攻击（追加攻击）伤害倍率
+            const BASE_PLAYER_SPEED = 150 // 玩家基础移速
+            const MOVE_SPEED_PCT = 0.08 // 移速卡：每次 +8%
+            const MAX_MOVE_SPEED_MULT = 1.4 // 移速上限倍率（+40%）
+            const DMG_REDUCE_MIN = 0.08 // 减伤卡：-8%~12%
+            const DMG_REDUCE_MAX = 0.12
+            const MAX_DMG_REDUCE = 0.4 // 减伤上限 40%
+            const CRIT_CHANCE_MIN = 0.08 // 暴击卡：暴击率 +8%~12%
+            const CRIT_CHANCE_MAX = 0.12
+            const CRIT_DAMAGE_MULT = 1.5 // 暴击伤害倍率
+            const MAG_UP_PCT = 0.15 // 弹药扩充：每次 +15% 弹夹
+            const MAX_MAG_BONUS_PCT = 0.6 // 弹夹上限 +60%
+            const BURN_DURATION = 2 // 灼烧持续秒数（奥特曼灼烧射线）
+            const BURN_DPS_MULT = 0.5 // 灼烧每秒伤害 = 当前攻击 × 0.5
+            // 散弹枪燃烧弹：按等级 1/2/3 的持续时长与每秒攻击倍率
+            const SG_BURN_DURATION = [0, 1.5, 2.0, 2.5]
+            const SG_BURN_DPS_MULT = [0, 0.2, 0.3, 0.4]
+            // 武器专属卡映射：仅对应武器可获取
+            const WEAPON_EXCLUSIVE = {
+                incendiary: 'shotgun', longBarrel: 'shotgun', burstShell: 'shotgun',
+                preciseShot: 'sniper', armorPiercer: 'sniper', highExplosive: 'sniper',
+                quickSpin: 'gatling', burstRound: 'gatling', lightweight: 'gatling',
+            }
+            // 命中回血按武器折算系数（按各武器基础每秒命中次数归一化，避免高射速武器无限回血）
+            const LIFE_STEAL_GUN_COEFF = { pistol: 1.0, shotgun: 0.05, smg: 0.1, sniper: 1.5, gatling: 0.05, ultraman: 0.01 }
+            const NORMAL_SPECIAL_CARD_CHANCE = 0.25 // 普通升级出现特殊/弹道卡的概率
+            // 闪避（空格）：向移动方向短距离位移，期间无敌，结束后进入冷却
+            const DODGE_DISTANCE = 140 // 位移距离(px)
+            const DODGE_DURATION = 0.16 // 闪避/无敌持续时间(秒)
+            const DODGE_COOLDOWN = 1.2 // 闪避结束后的冷却(秒)
             const MAX_PARALLEL = 8
             const MAX_SCATTER = 8
             const MAX_RICOCHET = 3
             const MAX_ATTACK_SPEED = 30
-            const MAX_BULLET_SPEED_MULT = 10.0
             const EXTRA_BATCH_INTERVAL = 0.12
             const TURN_SPEED = 0.12
             const PARALLEL_STEP = 15
             const SCATTER_STEP = 10 * Math.PI / 180
+            const BASE_MAX_HP = 10 // 玩家初始血量上限（每局重置）
+            const MAX_PARTICLES = 1200 // 粒子数量上限（防高射速/多敌人时无限堆积）
+            const MAX_DUST = 900 // 死亡粉末数量上限
             const STORAGE_KEY = 'toolhub_integration_arena'
 
             /* ─── 容器 ────────────────────────────── */
@@ -918,6 +1015,8 @@
 
             /* ─── 音效系统 ────────────────────────── */
             let audioCtx = null
+            const audioBufferCache = new Map() // 噪声缓冲缓存（key: 时长:衰减），避免每次开火/命中重建
+            let lastHitSoundAt = 0
 
             function initAudio() {
                 if (!audioCtx) {
@@ -928,21 +1027,28 @@
                 }
             }
 
-            function playShootSound(gun) {
-                try {
-                    initAudio()
-                    const duration = gun.shootDuration ?? 0.05
-                    const decay = gun.shootDecay ?? 6
-                    const volume = gun.shootVolume ?? 0.2
-
-                    const bufferSize = audioCtx.sampleRate * duration
-                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate)
-                    const data = buffer.getChannelData(0)
+            function getNoiseBuffer(duration, decay) {
+                const key = duration + ':' + decay
+                let buf = audioBufferCache.get(key)
+                if (!buf) {
+                    const sr = audioCtx.sampleRate
+                    const bufferSize = Math.max(1, Math.floor(sr * duration))
+                    buf = audioCtx.createBuffer(1, bufferSize, sr)
+                    const data = buf.getChannelData(0)
                     for (let i = 0; i < bufferSize; i++) {
-                        const t = i / audioCtx.sampleRate
+                        const t = i / sr
                         const env = Math.exp(-t * decay)
                         data[i] = (Math.random() * 2 - 1) * env * 0.6
                     }
+                    audioBufferCache.set(key, buf)
+                }
+                return buf
+            }
+
+            function playNoise(duration, decay, volume) {
+                try {
+                    initAudio()
+                    const buffer = getNoiseBuffer(duration, decay)
                     const source = audioCtx.createBufferSource()
                     source.buffer = buffer
                     const gain = audioCtx.createGain()
@@ -955,31 +1061,18 @@
                 } catch (_) {}
             }
 
-            function playHitSound(gun) {
-                try {
-                    initAudio()
-                    const duration = gun.hitDuration ?? 0.2
-                    const decay = gun.hitDecay ?? 6
-                    const volume = gun.hitVolume ?? 0.4
+            function playShootSound(gun) {
+                if (!gun) return
+                playNoise(gun.shootDuration ?? 0.05, gun.shootDecay ?? 6, gun.shootVolume ?? 0.2)
+            }
 
-                    const bufferSize = audioCtx.sampleRate * duration
-                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate)
-                    const data = buffer.getChannelData(0)
-                    for (let i = 0; i < bufferSize; i++) {
-                        const t = i / audioCtx.sampleRate
-                        const env = Math.exp(-t * decay)
-                        data[i] = (Math.random() * 2 - 1) * env * 0.6
-                    }
-                    const source = audioCtx.createBufferSource()
-                    source.buffer = buffer
-                    const gain = audioCtx.createGain()
-                    gain.gain.setValueAtTime(volume, audioCtx.currentTime)
-                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration)
-                    source.connect(gain)
-                    gain.connect(audioCtx.destination)
-                    source.start()
-                    source.stop(audioCtx.currentTime + duration)
-                } catch (_) {}
+            function playHitSound(gun) {
+                if (!gun) return
+                // 命中音效节流：高射速武器一帧多次命中时只播一次，避免爆音与主线程卡顿
+                const now = performance.now()
+                if (now - lastHitSoundAt < 35) return
+                lastHitSoundAt = now
+                playNoise(gun.hitDuration ?? 0.2, gun.hitDecay ?? 6, gun.hitVolume ?? 0.4)
             }
 
             function previewSound(gun) {
@@ -1056,6 +1149,7 @@
                 unlock: { kills: 100 },
             }, {
                 id: 'smg',
+                // 基础射速 7 次/秒（原 10 次/秒偏快，裸 DPS 接近后期武器）
                 name: '冲锋枪',
                 desc: '连续单发，弹夹25，换弹快',
                 icon: '🔫',
@@ -1064,7 +1158,7 @@
                 bulletWidth: 1.8,
                 atk: 1.5,
                 range: 320,
-                attackSpeed: 10,
+                attackSpeed: 7,
                 bulletSpeedMult: 0.8,
                 bulletCount: 1,
                 pierceCount: 0,
@@ -1086,7 +1180,7 @@
             }, {
                 id: 'gatling',
                 name: '加特林',
-                desc: '7枪口连射，弹容70，移速-25%',
+                desc: '7枪口连射，弹容500，换弹慢，移速-30%',
                 icon: '⚙️',
                 color: '#ffd35c',
                 bulletLength: 16,
@@ -1195,11 +1289,11 @@
                     x: 0,
                     y: 0,
                     radius: 12,
-                    hp: 10,
-                    maxHp: 10,
+                    hp: BASE_MAX_HP,
+                    maxHp: BASE_MAX_HP,
                     atk: 2,
                     atkMultiplier: 1,
-                    speed: 150,
+                    speed: BASE_PLAYER_SPEED,
                     range: 300,
                     attackSpeed: 1,
                     attackTimer: 0,
@@ -1231,15 +1325,38 @@
                     parallelCount: 0,
                     scatterCount: 0,
                     ricochetCount: 0,
+                    damageReduction: 0,
+                    critChance: 0,
+                    critDamageMult: CRIT_DAMAGE_MULT,
+                    burnLevel: 0,
+                    sgBurnLevel: 0,
+                    longBarrelLevel: 0,
+                    burstShellLevel: 0,
+                    sgShotCounter: 0,
+                    preciseShotLevel: 0,
+                    armorPiercerLevel: 0,
+                    highExplosiveLevel: 0,
+                    quickSpinLevel: 0,
+                    gatlingBurstLevel: 0,
+                    gatlingBurstCounter: 0,
+                    lightweightLevel: 0,
+                    _stealHealAccum: 0,
+                    _stealTextTimer: 0,
                     hurtFlashTimer: 0,
                     invulnTimer: 0,
+                    dodgeTimer: 0,
+                    dodgeCooldown: 0,
+                    dodgeRemain: 0,
+                    dodgeDirX: 1,
+                    dodgeDirY: 0,
+                    dodgeGhostTimer: 0,
                     poisonTimer: 0,
                     poisonDps: 0,
                     // 弹夹/换弹/移速
                     gunType: 'pistol',
                     magSize: 0,
                     magAmmo: 0,
-                    magSizeBonus: 0,
+                    magSizePct: 0,
                     reloading: false,
                     reloadTimer: 0,
                     reloadTimeMult: 1,
@@ -1277,6 +1394,7 @@
                 shakeTimer: 0,
                 shakePower: 0,
                 enrageWarnTimer: 0,
+                enrageWarnText: '',
                 _stars: null,
 
                 waveIdCounter: 0,
@@ -1311,53 +1429,55 @@
             ui.className = 'arena-root'
             ui.innerHTML = `
             <div class="arena-header">
-              <span class="arena-title">⚡ 竞技场
-                <button id="btnConfigToggle" style="margin-left:6px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#888;padding:0 8px;border-radius:3px;cursor:pointer;font-size:12px;">⚙</button>
-              </span>
+              <span class="arena-title">⚡ 竞技场</span>
                 <span class="arena-lvl" id="lvlDisplay">Lv.1</span>
               <div class="player-hp-bar" title="生命值">
                 <div class="player-hp-fill" id="playerHpFill"></div>
                 <span class="player-hp-text" id="playerHpText">10/10</span>
               </div>
               <span class="arena-stats">
-                总击杀 <span id="totalKillsDisplay">0</span> ｜ 波次 <span id="waveDisplay">0</span> ｜ 生命 <span id="hpDisplay">10</span> ｜ 弹药 <span id="magDisplay">∞</span>
+                总击杀 <span id="totalKillsDisplay">0</span> ｜ 波次 <span id="waveDisplay">0</span> ｜ 生命 <span id="hpDisplay">10</span> ｜ 弹药 <span id="magDisplay">∞</span> ｜ 闪避 <span id="dodgeDisplay">就绪</span>
                 <button id="btnFullscreenHud" title="全屏" style="margin-left:8px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#888;padding:2px 8px;border-radius:3px;cursor:pointer;font-size:12px;">⛶</button>
               </span>
             </div>
+            <div class="unlock-target-bar" id="unlockTargetDisplay" style="display:none;"></div>
             <div class="arena-canvas-wrap">
               <canvas id="arenaCanvas"></canvas>
               <div class="joy-base" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div>
               <div class="boss-bar" id="bossBar" style="display:none;"></div>
               <!-- 首页 -->
               <div class="arena-overlay" id="homeOverlay">
-                <div class="arena-modal" style="max-width:640px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                    <h2 style="margin:0;">⚡ 选择枪械</h2>
-                    <div style="display:flex;gap:8px;">
-                      <button class="arena-btn-secondary" id="btnFullscreenHome" style="font-size:12px;">⛶ 全屏</button>
-                      <button class="arena-btn-secondary" id="btnManageGuns" style="font-size:12px;">⚙ 管理</button>
+                <div class="arena-modal home-modal">
+                  <div class="home-header">
+                    <h2>⚡ 选择枪械</h2>
+                    <div class="home-header-actions">
+                      <button class="arena-btn-secondary" id="btnFullscreenHome">⛶ 全屏</button>
+                      <button class="arena-btn-secondary" id="btnManageGuns">⚙ 管理</button>
                     </div>
                   </div>
-                  <p class="sub" style="margin-top:0;">选择一种枪械开始战斗</p>
+                  <p class="sub home-sub">选择一种枪械开始战斗</p>
                   <div class="gun-list" id="gunList"></div>
-                  <div id="controlModeSection" style="margin-top:14px;">
-                    <p class="sub" style="margin:0 0 8px 0;">操作方式</p>
-                    <div class="control-mode-list" id="controlModeList">
-                      <div class="control-mode-card selected" data-mode="mouse">
-                        <span class="cm-title">🖱 鼠标移动 + 自动射击</span>
-                        <span class="cm-desc">鼠标控制移动方向，自动攻击射程内敌人</span>
+                  <div class="home-footer">
+                    <div class="control-mode-section" id="controlModeSection">
+                      <p class="sub control-mode-label">操作方式</p>
+                      <div class="control-mode-list" id="controlModeList">
+                        <div class="control-mode-card selected" data-mode="mouse">
+                          <span class="cm-title">🖱 鼠标移动 + 自动射击</span>
+                          <span class="cm-desc">鼠标控制移动方向，自动攻击射程内敌人</span>
+                        </div>
+                        <div class="control-mode-card" data-mode="keyboard">
+                          <span class="cm-title">⌨ 键盘移动 + 鼠标射击</span>
+                          <span class="cm-desc">WASD 八方向移动，鼠标瞄准，按住左键射击</span>
+                        </div>
                       </div>
-                      <div class="control-mode-card" data-mode="keyboard">
-                        <span class="cm-title">⌨ 键盘移动 + 鼠标射击</span>
-                        <span class="cm-desc">WASD 八方向移动，鼠标瞄准，按住左键射击</span>
-                      </div>
+                      <label class="auto-fire-opt" id="autoFireOpt" style="display:none;">
+                        <input type="checkbox" id="autoFireCheck"> 自动射击（无需按住左键）
+                      </label>
                     </div>
-                    <label class="auto-fire-opt" id="autoFireOpt" style="display:none;">
-                      <input type="checkbox" id="autoFireCheck"> 自动射击（无需按住左键）
-                    </label>
-                  </div>
-                  <div style="margin-top:16px;text-align:center;">
-                    <button class="arena-btn-primary" id="btnStartGame" style="font-size:15px;padding:8px 44px;">▶ 开始游戏</button>
+                    <div class="home-start-row">
+                      <div class="home-selected-tip" id="homeSelectedTip">当前选择：🔫 手枪</div>
+                      <button class="arena-btn-primary home-start-btn" id="btnStartGame">▶ 开始游戏</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1419,20 +1539,6 @@
                 </div>
               </div>
             </div>
-            <div class="arena-config" id="configPanel" style="display:none;">
-              <div class="arena-config-title">⚙ 引擎调校</div>
-              <div class="arena-config-item">
-                <label>速度倍率：<span id="speedMultVal">1.00</span></label>
-                <input type="range" id="speedMultSlider" min="0.5" max="2.0" step="0.05" value="1.0"/>
-              </div>
-              <div class="arena-config-item">
-                <label>敌人数偏移：<span id="countOffsetVal">0</span></label>
-                <input type="range" id="countOffsetSlider" min="-3" max="5" step="1" value="0"/>
-              </div>
-              <div class="arena-config-actions">
-                <button class="arena-btn-secondary" id="btnConfigClose">✕ 关闭</button>
-              </div>
-            </div>
           `
 
             container.appendChild(ui)
@@ -1442,7 +1548,9 @@
             const canvas = $('#arenaCanvas')
             const ctx = canvas.getContext('2d')
             const waveDisplay = $('#waveDisplay')
+            const unlockTargetDisplay = $('#unlockTargetDisplay')
             const totalKillsDisplay = $('#totalKillsDisplay')
+            const dodgeDisplay = $('#dodgeDisplay')
             const hpDisplay = $('#hpDisplay')
             const magDisplay = $('#magDisplay')
             const lvlDisplay = $('#lvlDisplay')
@@ -1451,6 +1559,7 @@
             const autoFireOpt = $('#autoFireOpt')
             const autoFireCheck = $('#autoFireCheck')
             const btnStartGame = $('#btnStartGame')
+            const homeSelectedTip = $('#homeSelectedTip')
             const playerHpFill = $('#playerHpFill')
             const playerHpText = $('#playerHpText')
             const bossBar = $('#bossBar')
@@ -1479,13 +1588,6 @@
             const goHighestWave = $('#goHighestWave')
             const goHighestKills = $('#goHighestKills')
             const btnRestart = $('#btnRestart')
-            const configPanel = $('#configPanel')
-            const speedMultSlider = $('#speedMultSlider')
-            const speedMultVal = $('#speedMultVal')
-            const countOffsetSlider = $('#countOffsetSlider')
-            const countOffsetVal = $('#countOffsetVal')
-            const btnConfigClose = $('#btnConfigClose')
-            const btnConfigToggle = $('#btnConfigToggle')
 
             /* ─── 画布尺寸自适应 ─────────────────── */
             let canvasW = 0,
@@ -1531,6 +1633,8 @@
                 if (p.range > maxRange) p.range = maxRange
 
                 state._stars = null
+                state._terrain = null // 世界尺寸变化后重建地形装饰（位置/渐变按新世界生成）
+                state._renderedOnce = false // 允许下一帧重绘画布
             }
 
             let ro = new ResizeObserver(() => resizeCanvas())
@@ -1539,7 +1643,9 @@
 
             /* ─── 工具函数 ────────────────────────── */
             function dist(a, b) {
-                return Math.hypot(a.x - b.x, a.y - b.y)
+                const dx = a.x - b.x
+                const dy = a.y - b.y
+                return Math.sqrt(dx * dx + dy * dy)
             }
 
             function rand(min, max) { return Math.random() * (max - min) + min }
@@ -1555,6 +1661,11 @@
                 while (diff > Math.PI) diff -= Math.PI * 2
                 while (diff < -Math.PI) diff += Math.PI * 2
                 return diff
+            }
+
+            // 攻击力吸取每波触发上限：8 + floor(波数 / 5)
+            function getStealProcsCap(wave) {
+                return STEAL_PROCS_BASE + Math.floor(Math.max(0, wave || 0) / STEAL_PROCS_PER_WAVES)
             }
 
             /* ─── 成长曲线 ────────────────────────── */
@@ -1874,7 +1985,7 @@
                     stage2: false,
                     phaseMode: null,
                     phaseTimer: 0,
-                    baseRadius: 38,
+                    baseRadius: MOTHER.radius,
                     motherWarns: [],
                 })
             }
@@ -1882,15 +1993,15 @@
             // 母体孵化的小怪
             function spawnMotherMinion(x, y, mother) {
                 const waveFactor = 1 + state.wave * 0.15
-                const hp = Math.max(1, Math.floor(2 * waveFactor * (1 + state.wave * 0.12) * 0.7))
-                const damage = Math.max(1, Math.floor(2 * (1 + state.wave * 0.1) * 0.7))
+                const hp = Math.max(1, Math.floor(2 * waveFactor * (1 + state.wave * 0.12) * MOTHER.minionHpMul))
+                const damage = Math.max(1, Math.floor(2 * (1 + state.wave * 0.1) * MOTHER.minionDmgMul))
                 state.enemies.push({
                     x,
                     y,
-                    radius: 11,
+                    radius: MOTHER.minionRadius,
                     hp,
                     maxHp: hp,
-                    speed: 95 + state.wave * 1.5,
+                    speed: MOTHER.minionSpeedBase + state.wave * 1.5,
                     damage,
                     isBoss: false,
                     isMotherMinion: true,
@@ -1948,6 +2059,9 @@
                 e.skillState = 'idle'
                 e._pendingSkill = null
                 e.motherWarns = []
+                // 狂暴警告文案按 Boss 类型区分
+                const bossLabel = e.isMotherBoss ? '母体' : (e.isArtilleryBoss ? '远程首领' : (e.isLargeBoss ? '近战首领' : '首领'))
+                state.enrageWarnText = `⚠ ${bossLabel}狂暴！`
                 if (mode === 'revive') {
                     // 进化二阶段：回满血 + 体型再增，金色/绿色回血粒子
                     e.stage2 = true
@@ -1981,15 +2095,16 @@
             function bossPhaseTick(e, dt) {
                 e.phaseTimer -= dt
                 if (e.phaseTimer <= 0) {
+                    const enrageR = MOTHER.enrageRadiusMul
                     if (e.phaseMode === 'revive') {
                         e.enraged = false
-                        e.radius = e.baseRadius * 1.3 * 1.2
+                        e.radius = e.baseRadius * enrageR * 1.2
                     } else if (e.phaseMode === 'enrage2') {
                         e.enraged = true
-                        e.radius = e.baseRadius * 1.3 * 1.2 * 1.35
+                        e.radius = e.baseRadius * enrageR * 1.2 * 1.35
                     } else {
                         e.enraged = true
-                        e.radius = e.baseRadius * 1.3
+                        e.radius = e.baseRadius * enrageR
                     }
                     e.skillScale = bossStageF(e).range
                     e.phaseMode = null
@@ -2001,14 +2116,14 @@
 
             // 母体 AI：慢速周旋 + 毒液弹 + 召唤虫群 + 束缚陷阱 + 冲击波
             function updateMotherBoss(e, p, dx2, dy2, d2, dt, speedMult) {
-                // 狂暴被动（hp ≤ 50%）→ 变身演出（二阶段狂暴为 enrage2）
-                if (!e.enraged && !e.phaseMode && e.hp <= e.maxHp * 0.5) {
+                // 狂暴被动（hp ≤ enrageHpRatio）→ 变身演出（二阶段狂暴为 enrage2）
+                if (!e.enraged && !e.phaseMode && e.hp <= e.maxHp * MOTHER.enrageHpRatio) {
                     startBossPhase(e, e.stage2 ? 'enrage2' : 'enrage1')
                 }
                 const sf = bossStageF(e)
 
                 // 慢速周旋：保持中距离（不追击）
-                const preferred = 260
+                const preferred = MOTHER.keepDist
                 if (d2 > preferred + 80) {
                     const a = Math.atan2(dy2, dx2)
                     const mv = e.speed * speedMult * 0.6
@@ -2042,13 +2157,13 @@
                             life: 3.5,
                         })
                     }
-                    e.venomCooldown = MOTHER.venomCooldown / sf.freq
+                    e.venomCooldown = (e.enraged ? MOTHER.venomCooldownEnraged : MOTHER.venomCooldown) / sf.freq
                 }
 
-                // 技能1：孵化虫群（预警圈 → 小怪，场上上限 8）
+                // 技能1：孵化虫群（预警圈 → 小怪，场上上限按配置）
                 e.spawnCooldown -= dt
                 if (e.spawnCooldown <= 0) {
-                    e.spawnCooldown = MOTHER.spawnInterval / sf.freq
+                    e.spawnCooldown = (e.enraged ? MOTHER.spawnIntervalEnraged : MOTHER.spawnInterval) / sf.freq
                     const minions = state.enemies.filter(o => o.isMotherMinion).length
                     if (minions < MOTHER.spawnMaxMinions) {
                         const count = e.stage2 ? randInt(MOTHER.spawnMinEnraged, MOTHER.spawnMaxEnraged) : (e.enraged ? randInt(MOTHER.spawnMinEnraged, MOTHER.spawnMaxEnraged) : randInt(MOTHER.spawnMin, MOTHER.spawnMax))
@@ -2058,7 +2173,7 @@
                             e.motherWarns.push({
                                 x: e.x + Math.cos(a) * dist2,
                                 y: e.y + Math.sin(a) * dist2,
-                                timer: 1.0,
+                                timer: MOTHER.spawnWarnTime,
                                 kind: 'spawn',
                             })
                         }
@@ -2068,15 +2183,15 @@
                 // 技能2：束缚陷阱（玩家脚下，预警后生成减速区域）
                 e.webCooldown -= dt
                 if (e.webCooldown <= 0 && d2 < 600) {
-                    e.webCooldown = MOTHER.webCooldown / sf.freq
-                    e.motherWarns.push({ x: p.x, y: p.y, timer: 1.0, kind: 'web' })
+                    e.webCooldown = (e.enraged ? MOTHER.webCooldownEnraged : MOTHER.webCooldown) / sf.freq
+                    e.motherWarns.push({ x: p.x, y: p.y, timer: MOTHER.spawnWarnTime, kind: 'web' })
                 }
 
                 // 技能3：虫群冲击波（环形散射）
                 e.shockCooldown -= dt
                 if (e.shockCooldown <= 0) {
-                    e.shockCooldown = MOTHER.shockCooldown / sf.freq
-                    const n = e.stage2 ? 20 : (e.enraged ? 16 : 12)
+                    e.shockCooldown = (e.enraged ? MOTHER.shockCooldownEnraged : MOTHER.shockCooldown) / sf.freq
+                    const n = e.stage2 ? MOTHER.shockCountEnraged + 4 : (e.enraged ? MOTHER.shockCountEnraged : MOTHER.shockCount)
                     for (let k = 0; k < n; k++) {
                         const a = (k / n) * Math.PI * 2
                         state.enemyProjectiles.push({
@@ -2131,7 +2246,7 @@
                     e.skillPhase = randInt(1, 3)
                     e.skillTimer = ARTY.windup
                     e.warn = { type: 'fan', x: e.x, y: e.y, angle: e.skillAngle, radius: ARTY.fanRadius * bossStageF(e).range, timer: ARTY.windup }
-                } else if (e.skillIndex === 1) {
+                } else if (si === 1) {
                     // 技能2：全屏环形散射 16 颗
                     e.skillState = 'skill2'
                     e.skillTimer = ARTY.windup
@@ -2207,16 +2322,17 @@
                 state.currentWaveId = ++state.waveIdCounter
                 state.waveSpawned = 0
                 state.waveKilled = 0
+                state._stealProcsThisWave = 0 // 每波重置攻击力吸取触发次数
 
                 state.wave++
                 // Boss 波：只出 Boss，不生成普通敌人
                 const isBossWave = (state.wave % 5 === 0) || (state.wave % 10 === 0)
-                const offset = parseInt(countOffsetSlider.value) || 0
                 if (!isBossWave) {
-                    let count = Math.max(1, 3 + state.wave + offset)
+                    let count = Math.max(1, 3 + state.wave)
                     const typeCounts = {}
                     for (let i = 0; i < count; i++) {
                         const t = pickEnemyType(state.wave, typeCounts)
+                        if (!t) continue // 基础敌人被全部禁用时不再强行生成
                         spawnEnemy(false, t)
                         state.waveSpawned++
                     }
@@ -2267,44 +2383,44 @@
             /* ─── 升级系统 ────────────────────────── */
             function applyLevelUpBonus() {
                 const p = state.player
-                // 升级奖励随波数成长（敌人随波变强，固定值后期不够看）
+                // 升级奖励：生命为固定值成长；攻击力按百分比成长（各武器相对收益一致），提升比例随波次略增
                 const hpBonus = Math.floor(2 + state.wave * 0.3)
-                const atkBonus = r2(0.4 + state.wave * 0.08)
+                const atkPct = r2(ATK_LEVEL_PCT_BASE + state.wave * ATK_LEVEL_PCT_PER_WAVE)
                 p.maxHp += hpBonus
-                p.atk = r2(p.atk + atkBonus)
+                p.atk = r2(p.atk * (1 + atkPct))
                 p.hp = p.maxHp
             }
 
             const UPGRADE_POOL = [{
                 id: 'atk',
                 label: '⚔ 攻击力',
-                desc: '+1~3 (随机)',
+                desc: '+8%~15% (随机)',
                 weight: 1.0,
                 category: 'base',
                 apply: () => {
-                    const bonus = randInt(1, 3)
-                    state.player.atk += bonus
+                    const bonus = rand(ATK_CARD_PCT_MIN, ATK_CARD_PCT_MAX)
+                    state.player.atk = r2(state.player.atk * (1 + bonus))
                 }
             }, {
                 id: 'hp',
                 label: '❤️ 最大生命',
-                desc: '+3 (并回复满血)',
+                desc: '+8%~12% 最大生命 (并回复满血)',
                 weight: 1.0,
                 category: 'base',
                 apply: () => {
-                    state.player.maxHp += 3
+                    const bonus = rand(0.08, 0.12)
+                    state.player.maxHp = Math.floor(state.player.maxHp * (1 + bonus))
                     state.player.hp = state.player.maxHp
                 }
             }, {
                 id: 'range',
                 label: '📐 攻击范围',
-                desc: '+15px (上限窗口大小)',
+                desc: '+8% (上限世界短边)',
                 weight: 1.0,
                 category: 'base',
                 apply: () => {
                     const maxRange = Math.min(worldW, worldH)
-                    const newRange = state.player.range + 15
-                    state.player.range = Math.min(newRange, maxRange)
+                    state.player.range = Math.min(maxRange, Math.round(state.player.range * 1.08))
                 }
             }, {
                 id: 'atkSpeed',
@@ -2320,21 +2436,9 @@
                     }
                 }
             }, {
-                id: 'bulletSpeed',
-                label: '🚀 子弹速度',
-                desc: '+10% (上限 ' + MAX_BULLET_SPEED_MULT.toFixed(1) + 'x)',
-                weight: 1.0,
-                category: 'base',
-                apply: () => {
-                    if (state.player.bulletSpeedMult < MAX_BULLET_SPEED_MULT) {
-                        const newMult = state.player.bulletSpeedMult * 1.1
-                        state.player.bulletSpeedMult = Math.min(MAX_BULLET_SPEED_MULT, Math.round(newMult * 100) / 100)
-                    }
-                }
-            }, {
                 id: 'lifeSteal',
                 label: '💚 命中回血',
-                desc: '+0.1~0.2 (上限2.0)',
+                desc: '+0.1~0.2 (上限 2.0，回复量按武器折算)',
                 weight: 0.3,
                 category: 'base',
                 apply: () => {
@@ -2345,9 +2449,41 @@
                     }
                 }
             }, {
+                id: 'moveSpeed',
+                label: '👟 移动速度',
+                desc: '+8% (上限 +40%)',
+                weight: 1.0,
+                category: 'base',
+                apply: () => {
+                    const maxSpeed = BASE_PLAYER_SPEED * MAX_MOVE_SPEED_MULT
+                    state.player.speed = Math.min(maxSpeed, Math.round(state.player.speed * (1 + MOVE_SPEED_PCT) * 100) / 100)
+                }
+            }, {
+                id: 'damageReduction',
+                label: '🛡️ 伤害减免',
+                desc: '-8%~12% 受到伤害 (上限 40%)',
+                weight: 1.0,
+                category: 'base',
+                apply: () => {
+                    const p = state.player
+                    const bonus = rand(DMG_REDUCE_MIN, DMG_REDUCE_MAX)
+                    p.damageReduction = Math.min(MAX_DMG_REDUCE, Math.round(((p.damageReduction || 0) + bonus) * 100) / 100)
+                }
+            }, {
+                id: 'crit',
+                label: '🎯 暴击',
+                desc: '暴击率 +8%~12% (暴击伤害 150%，上限 100%)',
+                weight: 1.0,
+                category: 'base',
+                apply: () => {
+                    const p = state.player
+                    const bonus = rand(CRIT_CHANCE_MIN, CRIT_CHANCE_MAX)
+                    p.critChance = Math.min(1, Math.round(((p.critChance || 0) + bonus) * 100) / 100)
+                }
+            }, {
                 id: 'extraAttack',
                 label: '💫 额外攻击',
-                desc: '攻击次数 +1 (上限5)',
+                desc: '额外攻击 +1 (造成 60% 伤害，上限 5)',
                 weight: 0.3,
                 category: 'special',
                 apply: () => {
@@ -2358,13 +2494,113 @@
             }, {
                 id: 'atkSteal',
                 label: '⚔️ 攻击力吸取',
-                desc: '吸取概率 10%→25%→50%，触发后攻击力+0.5 (Boss掉落, 上限3级)',
+                desc: '吸取概率 10%→25%→50%，触发后攻击力+1.2% (上限3级，每波上限随波次提升)',
                 weight: 0.5,
                 category: 'special',
                 apply: () => {
                     if (state.player.stealLevel < MAX_STEAL_LEVEL) {
                         state.player.stealLevel++
                     }
+                }
+            }, {
+                id: 'burn',
+                label: '🔥 灼烧射线',
+                desc: '命中附加 2s 灼烧，每秒伤害 = 当前攻击 × 50% (奥特曼专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    state.player.burnLevel = 1
+                }
+            }, {
+                id: 'incendiary',
+                label: '🔥 燃烧弹',
+                desc: '散弹命中附加灼烧：1.5s/20% → 2s/30% → 2.5s/40% 攻击每秒 (上限3级，散弹专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    state.player.sgBurnLevel = Math.min(3, (state.player.sgBurnLevel || 0) + 1)
+                }
+            }, {
+                id: 'longBarrel',
+                label: '🔧 长枪管',
+                desc: '散弹弹丸存活 +30%、攻击范围 +10% (上限3级，散弹专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    const p = state.player
+                    p.longBarrelLevel = Math.min(3, (p.longBarrelLevel || 0) + 1)
+                    const maxRange = Math.min(worldW, worldH)
+                    p.range = Math.min(maxRange, Math.round(p.range * 1.1))
+                }
+            }, {
+                id: 'burstShell',
+                label: '💥 爆裂霰弹',
+                desc: '每第 4 次(2级第 3 次)射击追加 1 发爆裂弹：300% 攻击伤害，命中 65px 范围 50% 溅射 (上限2级，散弹专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    if ((state.player.burstShellLevel || 0) < 2) state.player.burstShellLevel = (state.player.burstShellLevel || 0) + 1
+                }
+            }, {
+                id: 'preciseShot',
+                label: '🎯 精准狙击',
+                desc: '暴击率 +10%、暴击伤害 +25% (上限3级，狙击专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    const p = state.player
+                    if ((p.preciseShotLevel || 0) >= 3) return
+                    p.preciseShotLevel = (p.preciseShotLevel || 0) + 1
+                    p.critChance = Math.min(1, Math.round(((p.critChance || 0) + 0.10) * 100) / 100)
+                    p.critDamageMult = Math.round((p.critDamageMult + 0.25) * 100) / 100
+                }
+            }, {
+                id: 'armorPiercer',
+                label: '🗡️ 穿甲弹头',
+                desc: '对 Boss 伤害 +15% (上限3级，狙击专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    state.player.armorPiercerLevel = Math.min(3, (state.player.armorPiercerLevel || 0) + 1)
+                }
+            }, {
+                id: 'highExplosive',
+                label: '💣 高爆弹',
+                desc: '命中 70px 范围溅射 30%/45%，主目标额外受 10% 命中伤害 (可与穿透叠加，上限2级，狙击专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    state.player.highExplosiveLevel = Math.min(2, (state.player.highExplosiveLevel || 0) + 1)
+                }
+            }, {
+                id: 'quickSpin',
+                label: '🌀 快速预热',
+                desc: '预热速度 +50%/级，停火转速衰减 ×0.5/级 (上限2级，加特林专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    state.player.quickSpinLevel = Math.min(2, (state.player.quickSpinLevel || 0) + 1)
+                }
+            }, {
+                id: 'burstRound',
+                label: '💥 爆裂弹',
+                desc: '每第 8/6/4 发改为爆裂弹：250% 伤害，命中 55px 范围 50% 溅射 (上限3级，加特林专属)',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    state.player.gatlingBurstLevel = Math.min(3, (state.player.gatlingBurstLevel || 0) + 1)
+                }
+            }, {
+                id: 'lightweight',
+                label: '🪶 轻量化改装',
+                desc: '移速惩罚 -15%/级（-30% → -15% → 0%，上限2级，加特林专属）',
+                weight: 1.0,
+                category: 'special',
+                apply: () => {
+                    const p = state.player
+                    if ((p.lightweightLevel || 0) >= 2) return
+                    p.lightweightLevel = (p.lightweightLevel || 0) + 1
+                    p.speedMul = Math.min(1, Math.round((p.speedMul + 0.15) * 100) / 100)
                 }
             }, {
                 id: 'pierce',
@@ -2433,13 +2669,15 @@
             }, {
                 id: 'magUp',
                 label: '📦 弹药扩充',
-                desc: '弹夹容量 +5 (上限 +20)',
+                desc: '弹夹容量 +15% (上限 +60%)',
                 weight: 1.0,
                 category: 'special',
                 apply: () => {
-                    state.player.magSizeBonus = Math.min(20, (state.player.magSizeBonus || 0) + 5)
-                    state.player.magSize = (state.selectedGun.magSize || 0) + state.player.magSizeBonus
-                    state.player.magAmmo = state.player.magSize
+                    const p = state.player
+                    p.magSizePct = Math.min(MAX_MAG_BONUS_PCT, Math.round(((p.magSizePct || 0) + MAG_UP_PCT) * 100) / 100)
+                    const baseMag = (state.selectedGun && state.selectedGun.magSize) || 0
+                    p.magSize = Math.max(1, Math.ceil(baseMag * (1 + p.magSizePct)))
+                    p.magAmmo = p.magSize
                 }
             }, {
                 id: 'reloadSpeed',
@@ -2457,26 +2695,25 @@
                 const maxRange = Math.min(worldW, worldH)
                 const gtype = p.gunType || 'pistol'
                 return UPGRADE_POOL.filter(item => {
-                    // ---- 奥特曼：仅基础成长 + 专属射线卡（禁攻速/弹速/平行/散射/额外/弹射/分裂） ----
-                    if (gtype === 'ultraman') {
-                        if (['atkSpeed', 'bulletSpeed', 'parallel', 'scatter', 'extraAttack', 'ricochet', 'split', 'magUp', 'reloadSpeed', 'spreadFocus'].includes(item.id)) return false
-                        if (item.id === 'atk' || item.id === 'hp' || item.id === 'range' || item.id === 'lifeSteal' || item.id === 'atkSteal' || item.id === 'pierce') return true
-                        return false
-                    }
+                    // ---- 奥特曼：仅基础属性 + 穿透 + 攻击力吸取 + 灼烧射线（其它卡牌直接排除，上限判断统一走下方公共逻辑） ----
+                    if (gtype === 'ultraman' && !['atk', 'hp', 'range', 'lifeSteal', 'atkSteal', 'pierce', 'burn'].includes(item.id)) return false
                     // ---- 按武器类型限制弹道/攻速类属性 ----
-                    // 冲锋枪/加特林/狙击枪：不能选散射
-                    if (item.id === 'scatter' && ['smg', 'gatling', 'sniper'].includes(gtype)) return false
+                    // ---- 武器专属卡：仅对应武器可获得 ----
+                    if (WEAPON_EXCLUSIVE[item.id] && WEAPON_EXCLUSIVE[item.id] !== gtype) return false
+                    // 散射弹道仅手枪生效（其余武器忽略该字段，直接排除）
+                    if (item.id === 'scatter' && gtype !== 'pistol') return false
                     // 散弹枪/加特林：不能选平行弹道
                     if (item.id === 'parallel' && ['shotgun', 'gatling'].includes(gtype)) return false
-                    // 散弹枪：不能用分裂/弹射（喷发式射线）
-                    if (item.id === 'split' && gtype === 'shotgun') return false
+                    // 散弹枪：分裂/弹射/穿透无效（喷发式粒子）；加特林：分裂无效
+                    if (item.id === 'split' && ['shotgun', 'gatling'].includes(gtype)) return false
                     if (item.id === 'ricochet' && gtype === 'shotgun') return false
+                    if (item.id === 'pierce' && gtype === 'shotgun') return false
                     // 加特林：攻速固定，不允许选择攻击速度
                     if (item.id === 'atkSpeed' && gtype === 'gatling') return false
-                    // 狙击枪：不允许选择子弹速度
-                    if (item.id === 'bulletSpeed' && gtype === 'sniper') return false
-                    // 收束扩散：散弹枪专属
-                    if (item.id === 'spreadFocus' && gtype !== 'shotgun') return false
+                    // 收束扩散：散弹枪专属，到达下限 15° 后不再出现
+                    if (item.id === 'spreadFocus' && (gtype !== 'shotgun' || (p.shotgunSpread || 50) <= 15)) return false
+                    // 灼烧射线：仅奥特曼专属，单级卡
+                    if (item.id === 'burn' && (gtype !== 'ultraman' || (p.burnLevel || 0) >= 1)) return false
                     // 弹药扩充/换弹加速：无限弹药武器不出现
                     if ((item.id === 'magUp' || item.id === 'reloadSpeed') && p.magSize <= 0) return false
 
@@ -2490,9 +2727,20 @@
                     if (item.id === 'scatter' && p.scatterCount >= MAX_SCATTER) return false
                     if (item.id === 'ricochet' && p.ricochetCount >= MAX_RICOCHET) return false
                     if (item.id === 'atkSpeed' && p.attackSpeed >= MAX_ATTACK_SPEED) return false
-                    if (item.id === 'bulletSpeed' && p.bulletSpeedMult >= MAX_BULLET_SPEED_MULT) return false
-                    if (item.id === 'magUp' && (p.magSizeBonus || 0) >= 20) return false
+                    if (item.id === 'magUp' && (p.magSizePct || 0) >= MAX_MAG_BONUS_PCT - 1e-9) return false
                     if (item.id === 'reloadSpeed' && (p.reloadTimeMult || 1) <= 0.4) return false
+                    if (item.id === 'moveSpeed' && p.speed >= BASE_PLAYER_SPEED * MAX_MOVE_SPEED_MULT - 0.01) return false
+                    if (item.id === 'damageReduction' && (p.damageReduction || 0) >= MAX_DMG_REDUCE - 1e-9) return false
+                    if (item.id === 'crit' && (p.critChance || 0) >= 1 - 1e-9) return false
+                    if (item.id === 'incendiary' && (p.sgBurnLevel || 0) >= 3) return false
+                    if (item.id === 'longBarrel' && (p.longBarrelLevel || 0) >= 3) return false
+                    if (item.id === 'burstShell' && (p.burstShellLevel || 0) >= 2) return false
+                    if (item.id === 'preciseShot' && (p.preciseShotLevel || 0) >= 3) return false
+                    if (item.id === 'armorPiercer' && (p.armorPiercerLevel || 0) >= 3) return false
+                    if (item.id === 'highExplosive' && (p.highExplosiveLevel || 0) >= 2) return false
+                    if (item.id === 'quickSpin' && (p.quickSpinLevel || 0) >= 2) return false
+                    if (item.id === 'burstRound' && (p.gatlingBurstLevel || 0) >= 3) return false
+                    if (item.id === 'lightweight' && (p.lightweightLevel || 0) >= 2) return false
 
                     if (item.id === 'parallel' && p.scatterCount > 0) return false
                     if (item.id === 'scatter' && p.parallelCount > 0) return false
@@ -2509,62 +2757,76 @@
                 })
             }
 
-            function getUpgradeOptions(category, count = 3, rare = false, extraIds = []) {
+            // 基础属性卡翻倍版本（Boss 稀有奖励用；统一在一处维护避免重复逻辑漏改）
+            function makeRareBaseOption(item) {
+                const copy = { ...item }
+                copy.label = '✨ ' + copy.label + ' (翻倍)'
+                copy.desc = copy.desc + ' ×2'
+                const originalApply = copy.apply
+                copy.apply = () => {
+                    originalApply()
+                    const id = item.id
+                    if (id === 'atk') {
+                        const bonus = rand(ATK_CARD_PCT_MIN, ATK_CARD_PCT_MAX)
+                        state.player.atk = r2(state.player.atk * (1 + bonus))
+                    } else if (id === 'hp') {
+                        const bonus = rand(0.08, 0.12)
+                        state.player.maxHp = Math.floor(state.player.maxHp * (1 + bonus))
+                        state.player.hp = state.player.maxHp
+                    } else if (id === 'range') {
+                        const maxRange = Math.min(worldW, worldH)
+                        state.player.range = Math.min(maxRange, Math.round(state.player.range * 1.08))
+                    } else if (id === 'atkSpeed') {
+                        if (state.player.attackSpeed < MAX_ATTACK_SPEED) {
+                            const bonus = rand(0.10, 0.25)
+                            const newSpeed = state.player.attackSpeed * (1 + bonus)
+                            state.player.attackSpeed = Math.min(MAX_ATTACK_SPEED, Math.round(newSpeed * 100) / 100)
+                        }
+                    } else if (id === 'lifeSteal') {
+                        if (state.player.lifeSteal < MAX_LIFE_STEAL) {
+                            const bonus = rand(0.1, 0.2)
+                            state.player.lifeSteal = Math.min(state.player.lifeSteal + bonus, MAX_LIFE_STEAL)
+                            state.player.lifeSteal = Math.round(state.player.lifeSteal * 100) / 100
+                        }
+                    } else if (id === 'moveSpeed') {
+                        const maxSpeed = BASE_PLAYER_SPEED * MAX_MOVE_SPEED_MULT
+                        state.player.speed = Math.min(maxSpeed, Math.round(state.player.speed * (1 + MOVE_SPEED_PCT) * 100) / 100)
+                    } else if (id === 'damageReduction') {
+                        const bonus = rand(DMG_REDUCE_MIN, DMG_REDUCE_MAX)
+                        state.player.damageReduction = Math.min(MAX_DMG_REDUCE, Math.round(((state.player.damageReduction || 0) + bonus) * 100) / 100)
+                    } else if (id === 'crit') {
+                        const bonus = rand(CRIT_CHANCE_MIN, CRIT_CHANCE_MAX)
+                        state.player.critChance = Math.min(1, Math.round(((state.player.critChance || 0) + bonus) * 100) / 100)
+                    }
+                }
+                return copy
+            }
+
+            // 按 weight 加权无放回抽样（未配置 weight 视为 1）
+            function weightedSample(pool, count) {
+                const items = pool.slice()
+                const picked = []
+                while (picked.length < count && items.length > 0) {
+                    let total = 0
+                    for (const it of items) total += (it.weight > 0 ? it.weight : 1)
+                    let r = Math.random() * total
+                    let idx = items.length - 1
+                    for (let i = 0; i < items.length; i++) {
+                        const w = items[i].weight > 0 ? items[i].weight : 1
+                        if (r < w) { idx = i; break }
+                        r -= w
+                    }
+                    picked.push(items[idx])
+                    items.splice(idx, 1)
+                }
+                return picked
+            }
+
+            function getUpgradeOptions(category, count = 3, extraIds = []) {
                 const categories = Array.isArray(category) ? category : [category]
                 const pool = getAvailableUpgrades().filter(item =>
                     categories.includes(item.category) || extraIds.includes(item.id))
-                const shuffled = pool.slice().sort(() => Math.random() - 0.5)
-                let options = shuffled.slice(0, count)
-
-                if (rare) {
-                    options = options.map(item => {
-                        if (item.category === 'base') {
-                            const copy = { ...item }
-                            copy.label = '✨ ' + copy.label + ' (翻倍)'
-                            copy.desc = copy.desc + ' ×2'
-                            const originalApply = copy.apply
-                            copy.apply = () => {
-                                originalApply()
-                                const id = item.id
-                                if (id === 'atk') {
-                                    const bonus = randInt(1, 3)
-                                    state.player.atk += bonus
-                                } else if (id === 'hp') {
-                                    state.player.maxHp += 3
-                                    state.player.hp = state.player.maxHp
-                                } else if (id === 'range') {
-                                    const maxRange = Math.min(worldW, worldH)
-                                    const newRange = state.player.range + 15
-                                    state.player.range = Math.min(newRange, maxRange)
-                                } else if (id === 'atkSpeed') {
-                                    if (state.player.attackSpeed < MAX_ATTACK_SPEED) {
-                                        const bonus = rand(0.10, 0.25)
-                                        const newSpeed = state.player.attackSpeed * (1 + bonus)
-                                        state.player.attackSpeed = Math.min(MAX_ATTACK_SPEED, Math.round(newSpeed * 100) /
-                                        100)
-                                    }
-                                } else if (id === 'bulletSpeed') {
-                                    if (state.player.bulletSpeedMult < MAX_BULLET_SPEED_MULT) {
-                                        const newMult = state.player.bulletSpeedMult * 1.1
-                                        state.player.bulletSpeedMult = Math.min(MAX_BULLET_SPEED_MULT, Math.round(newMult *
-                                            100) / 100)
-                                    }
-                                } else if (id === 'lifeSteal') {
-                                    if (state.player.lifeSteal < MAX_LIFE_STEAL) {
-                                        const bonus = rand(0.1, 0.2)
-                                        state.player.lifeSteal = Math.min(state.player.lifeSteal + bonus, MAX_LIFE_STEAL)
-                                        state.player.lifeSteal = Math.round(state.player.lifeSteal * 100) / 100
-                                    }
-                                }
-                            }
-                            return copy
-                        } else {
-                            return item
-                        }
-                    })
-                }
-
-                return options
+                return weightedSample(pool, count)
             }
 
             function renderUpgradeUI(options, onClose) {
@@ -2579,7 +2841,10 @@
                 <span class="ug-label">${opt.label || ''}</span>
                 <span class="ug-desc">${opt.desc || ''}</span>
               `
+                    let picked = false // 防止极快双击重复应用同一张卡
                     div.addEventListener('click', () => {
+                        if (picked) return
+                        picked = true
                         opt.apply()
                         upgradeOverlay.style.display = 'none'
                         state.paused = false
@@ -2592,7 +2857,24 @@
                 })
             }
 
+            // 普通升级抽卡：基础池 + 额外攻击/弹射，并有一定概率把一格替换为特殊/弹道卡
+            function rollLevelUpOptions() {
+                const options = getUpgradeOptions('base', 3, ['extraAttack', 'ricochet'])
+                if (Math.random() < NORMAL_SPECIAL_CARD_CHANCE) {
+                    const specialPool = getAvailableUpgrades().filter(i =>
+                        ['special', 'ballistic'].includes(i.category) &&
+                        !options.some(o => o.id === i.id))
+                    if (specialPool.length > 0) {
+                        const pick = weightedSample(specialPool, 1)[0]
+                        if (options.length > 0) options[randInt(0, options.length - 1)] = pick
+                        else options.push(pick)
+                    }
+                }
+                return options
+            }
+
             function checkUpgradeAndBoss() {
+                if (state.gameOver) return false // 死亡同帧不再弹升级/稀有奖励
                 const p = state.player
                 if (p.currentKills >= p.killsForNext) {
                     p.currentKills -= p.killsForNext
@@ -2600,17 +2882,17 @@
                     p.killsForNext = Math.floor(5 + p.level * p.level * 0.5 + state.wave * 2)
                     applyLevelUpBonus()
                     state.paused = true
-                    const options = getUpgradeOptions('base', 3, false, ['extraAttack', 'ricochet'])
+                    const options = rollLevelUpOptions()
                     renderUpgradeUI(options, () => {
                         if (state._pendingBossRare) {
                             state._pendingBossRare = false
-                state.webZones = []
-                state.flashRed = 0
-                state.shakeTimer = 0
-                state.enrageWarnTimer = 0
-                p.poisonTimer = 0
-                p.poisonDps = 0
-                p.mistPoisonTimer = 0
+                            state.webZones = []
+                            state.flashRed = 0
+                            state.shakeTimer = 0
+                            state.enrageWarnTimer = 0
+                            p.poisonTimer = 0
+                            p.poisonDps = 0
+                            p.mistPoisonTimer = 0
                             showBossUpgrade()
                         }
                     })
@@ -2619,84 +2901,80 @@
                 } else {
                     if (state._pendingBossRare) {
                         state._pendingBossRare = false
-                state.webZones = []
-                state.flashRed = 0
-                state.shakeTimer = 0
-                state.enrageWarnTimer = 0
-                p.poisonTimer = 0
-                p.poisonDps = 0
-                p.mistPoisonTimer = 0
+                        state.webZones = []
+                        state.flashRed = 0
+                        state.shakeTimer = 0
+                        state.enrageWarnTimer = 0
+                        p.poisonTimer = 0
+                        p.poisonDps = 0
+                        p.mistPoisonTimer = 0
                         showBossUpgrade()
                     }
                     return false
                 }
             }
 
+            // 该卡是否还能完整吃下两次强化（二阶段 Boss 翻倍掉落用，避免第二次应用被上限吞掉）
+            function canDoubleUpgrade(item) {
+                const p = state.player
+                switch (item.id) {
+                    case 'pierce': return p.pierceCount <= MAX_PIERCE - 2
+                    case 'extraAttack': return p.extraAttackCount <= MAX_EXTRA_ATTACK - 2
+                    case 'split': return p.splitLevel <= MAX_SPLIT_LEVEL - 2
+                    case 'ricochet': return p.ricochetCount <= MAX_RICOCHET - 2
+                    case 'parallel': return p.parallelCount <= MAX_PARALLEL - 2
+                    case 'scatter': return p.scatterCount <= MAX_SCATTER - 2
+                    case 'atkSteal': return p.stealLevel <= MAX_STEAL_LEVEL - 2
+                    case 'magUp': return (p.magSizePct || 0) <= MAX_MAG_BONUS_PCT - MAG_UP_PCT * 2 + 1e-9
+                    case 'reloadSpeed': {
+                        const cur = p.reloadTimeMult || 1
+                        const first = Math.max(0.4, Math.round(cur * 0.85 * 100) / 100)
+                        const second = Math.max(0.4, Math.round(first * 0.85 * 100) / 100)
+                        return second < first
+                    }
+                    case 'spreadFocus': {
+                        const cur = p.shotgunSpread || 50
+                        const first = Math.max(15, Math.round(cur * 0.7))
+                        const second = Math.max(15, Math.round(first * 0.7))
+                        return second < first
+                    }
+                    case 'burn': return false // 单级卡，翻倍无额外收益
+                    case 'incendiary': return (p.sgBurnLevel || 0) <= 1
+                    case 'longBarrel': return (p.longBarrelLevel || 0) <= 1
+                    case 'burstShell': return (p.burstShellLevel || 0) <= 0
+                    case 'preciseShot': return (p.preciseShotLevel || 0) <= 1
+                    case 'armorPiercer': return (p.armorPiercerLevel || 0) <= 1
+                    case 'highExplosive': return (p.highExplosiveLevel || 0) <= 0
+                    case 'quickSpin': return (p.quickSpinLevel || 0) <= 0
+                    case 'burstRound': return (p.gatlingBurstLevel || 0) <= 1
+                    case 'lightweight': return (p.lightweightLevel || 0) <= 0
+                    default: return true
+                }
+            }
+
             function showBossUpgrade() {
                 state.paused = true
+                const doubleDrop = !!state._bossDoubleDrop
+                state._bossDoubleDrop = false
 
-                const specialBallisticPool = getAvailableUpgrades().filter(item => ['special', 'ballistic'].includes(item
-                .category))
+                let specialBallisticPool = getAvailableUpgrades().filter(item => ['special', 'ballistic'].includes(item.category))
+                // 二阶段翻倍掉落只提供还能完整吃下两次强化且仍有两次空间的卡
+                if (doubleDrop) specialBallisticPool = specialBallisticPool.filter(canDoubleUpgrade)
+
                 let options = []
-
                 if (specialBallisticPool.length >= 3) {
-                    const shuffled = specialBallisticPool.slice().sort(() => Math.random() - 0.5)
-                    options = shuffled.slice(0, 3)
+                    options = weightedSample(specialBallisticPool, 3)
                 } else {
-                    const existing = specialBallisticPool.slice().sort(() => Math.random() - 0.5)
+                    const existing = weightedSample(specialBallisticPool, specialBallisticPool.length)
                     const need = 3 - existing.length
                     const basePool = getAvailableUpgrades().filter(item => item.category === 'base')
-                    const shuffledBase = basePool.slice().sort(() => Math.random() - 0.5)
-                    const baseOptions = shuffledBase.slice(0, need)
-
-                    const rareBaseOptions = baseOptions.map(item => {
-                        const copy = { ...item }
-                        copy.label = '✨ ' + copy.label + ' (翻倍)'
-                        copy.desc = copy.desc + ' ×2'
-                        const originalApply = copy.apply
-                        copy.apply = () => {
-                            originalApply()
-                            const id = item.id
-                            if (id === 'atk') {
-                                const bonus = randInt(1, 3)
-                                state.player.atk += bonus
-                            } else if (id === 'hp') {
-                                state.player.maxHp += 3
-                                state.player.hp = state.player.maxHp
-                            } else if (id === 'range') {
-                                const maxRange = Math.min(worldW, worldH)
-                                const newRange = state.player.range + 15
-                                state.player.range = Math.min(newRange, maxRange)
-                            } else if (id === 'atkSpeed') {
-                                if (state.player.attackSpeed < MAX_ATTACK_SPEED) {
-                                    const bonus = rand(0.10, 0.25)
-                                    const newSpeed = state.player.attackSpeed * (1 + bonus)
-                                    state.player.attackSpeed = Math.min(MAX_ATTACK_SPEED, Math.round(newSpeed * 100) /
-                                    100)
-                                }
-                            } else if (id === 'bulletSpeed') {
-                                if (state.player.bulletSpeedMult < MAX_BULLET_SPEED_MULT) {
-                                    const newMult = state.player.bulletSpeedMult * 1.1
-                                    state.player.bulletSpeedMult = Math.min(MAX_BULLET_SPEED_MULT, Math.round(newMult *
-                                        100) / 100)
-                                }
-                            } else if (id === 'lifeSteal') {
-                                if (state.player.lifeSteal < MAX_LIFE_STEAL) {
-                                    const bonus = rand(0.1, 0.2)
-                                    state.player.lifeSteal = Math.min(state.player.lifeSteal + bonus, MAX_LIFE_STEAL)
-                                    state.player.lifeSteal = Math.round(state.player.lifeSteal * 100) / 100
-                                }
-                            }
-                        }
-                        return copy
-                    })
-
+                    const baseOptions = weightedSample(basePool, need)
+                    const rareBaseOptions = baseOptions.map(makeRareBaseOption)
                     options = [...existing, ...rareBaseOptions]
                 }
 
-                // 二阶段 Boss 掉落：属性卡数值翻倍（clamp 到属性上限，已是翻倍卡的 base 补位不再叠加）
-                if (state._bossDoubleDrop) {
-                    state._bossDoubleDrop = false
+                // 二阶段 Boss 掉落：非基础特殊卡数值翻倍（已是翻倍卡的 base 补位不再叠加）
+                if (doubleDrop) {
                     options = options.map(item => {
                         if (item.label && item.label.includes('(翻倍)')) return item
                         const copy = { ...item }
@@ -2714,6 +2992,12 @@
 
             /* ─── 发射子弹 ────────────────────────── */
             // 加特林启动预热：转速低时射速慢，逐渐加速到峰值（最低 35% 射速）
+            // 加特林预热/衰减速率（受快速预热卡影响）
+            function gatlingSpinRate(p, up) {
+                const lv = p.quickSpinLevel || 0
+                return up ? 0.045 * (1 + 0.5 * lv) : 0.03 * Math.pow(0.5, lv)
+            }
+
             function gunAttackInterval(p) {
                 if (p.gunType === 'gatling') {
                     return 1 / (p.attackSpeed * Math.max(0.35, p.gatlingSpin || 0))
@@ -2724,6 +3008,10 @@
             function fireAttackBatch(target, angle, homing, consumeAmmo) {
                 const p = state.player
                 if (!target && angle === undefined) return
+                // 额外攻击（consumeAmmo=false 的追加批次）只造成 60% 伤害；暴击按批次判定
+                const extraMul = (consumeAmmo === false) ? EXTRA_ATTACK_DMG_MUL : 1
+                const critMul = Math.random() < (p.critChance || 0) ? (p.critDamageMult || CRIT_DAMAGE_MULT) : 1
+                const dmgMul = extraMul * critMul
 
                 // 弹夹机制：无限弹药（magSize=0）不扣；额外攻击（consumeAmmo=false）不消耗弹药；弹尽自动换弹
                 // 冲锋枪：每发射 4 颗才消耗 1 发弹药（ammoCounter 累计）
@@ -2765,6 +3053,8 @@
                 if (p.gunType === 'shotgun') {
                     const spreadRad = (p.shotgunSpread || 50) * Math.PI / 180
                     const pellets = (state.selectedGun && state.selectedGun.pelletCount) || 9
+                    const pelletLifeMul = 1 + 0.3 * (p.longBarrelLevel || 0)
+                    const pelletBurn = (p.sgBurnLevel || 0) > 0
                     for (let bi = 0; bi < pellets; bi++) {
                         const baseA = baseAngle - spreadRad / 2 + spreadRad * (bi / (pellets - 1))
                         for (let s = 0; s < 3; s++) {
@@ -2777,8 +3067,9 @@
                                 vy: Math.sin(a) * spd,
                                 length: rand(2, 5),
                                 width: 0.8,
-                                damage: r2(p.atk * 0.12),
-                                life: rand(0.15, 0.25),
+                                damage: r2(p.atk * 0.12 * dmgMul),
+                                life: rand(0.15, 0.25) * pelletLifeMul,
+                                burn: pelletBurn,
                                 isHoming: false,
                                 isChild: true,
                                 splitRemain: 0,
@@ -2786,6 +3077,33 @@
                                 hitEnemies: new Set(),
                                 radius: 2.5,
                                 ricochetRemain: 0,
+                                _trailTimer: 0,
+                            })
+                        }
+                    }
+                    // 爆裂霰弹：每第 4 次（2 级每第 3 次）射击追加 1 发大号爆裂弹
+                    if ((p.burstShellLevel || 0) > 0) {
+                        p.sgShotCounter = (p.sgShotCounter || 0) + 1
+                        const burstInterval = p.burstShellLevel >= 2 ? 3 : 4
+                        if (p.sgShotCounter % burstInterval === 0) {
+                            const ba = baseAngle + rand(-0.02, 0.02)
+                            state.projectiles.push({
+                                x: gx,
+                                y: gy,
+                                vx: Math.cos(ba) * currentSpeed * 1.05,
+                                vy: Math.sin(ba) * currentSpeed * 1.05,
+                                length: 12,
+                                width: 3.2,
+                                damage: r2(p.atk * 3 * dmgMul),
+                                life: 0.5,
+                                isHoming: false,
+                                isChild: false,
+                                splitRemain: 0,
+                                pierceRemain: 0,
+                                hitEnemies: new Set(),
+                                radius: 9,
+                                ricochetRemain: 0,
+                                burstShell: true,
                                 _trailTimer: 0,
                             })
                         }
@@ -2819,7 +3137,7 @@
                             vy: Math.sin(sa) * currentSpeed,
                             length: p.bulletLength || 14,
                             width: p.bulletWidth || 1.8,
-                            damage: p.atk,
+                            damage: p.atk * dmgMul,
                             life: 2.5,
                             isHoming: false,
                             isChild: false,
@@ -2877,23 +3195,32 @@
                     }
                     // 实弹：1 颗细短火花丝（负责命中伤害，视觉与火花融为一体）
                     const ba = baseAngle + rand(-0.02, 0.02)
+                    // 爆裂弹：每第 8/6/4 发改为 250% 伤害的大号爆裂弹
+                    let burstRound = false
+                    if ((p.gatlingBurstLevel || 0) > 0) {
+                        p.gatlingBurstCounter = (p.gatlingBurstCounter || 0) + 1
+                        const burstInterval = [0, 8, 6, 4][p.gatlingBurstLevel] || 8
+                        burstRound = p.gatlingBurstCounter % burstInterval === 0
+                    }
                     state.projectiles.push({
                         x: sgx,
                         y: sgy,
                         vx: Math.cos(ba) * currentSpeed * 1.6,
                         vy: Math.sin(ba) * currentSpeed * 1.6,
-                        length: 6,
-                        width: 1,
+                        length: burstRound ? 12 : 6,
+                        width: burstRound ? 2 : 1,
                         sparkLine: true,
-                        damage: r2(p.atk * 0.6),
-                        life: 0.5,
+                        sparkColor: burstRound ? '#ffdd55' : undefined,
+                        damage: r2(p.atk * 0.6 * (burstRound ? 2.5 : 1) * dmgMul),
+                        life: burstRound ? 0.65 : 0.5,
                         isHoming: false,
                         isChild: true,
                         splitRemain: 0,
                         pierceRemain: p.pierceCount,
                         hitEnemies: new Set(),
-                        radius: 3,
+                        radius: burstRound ? 6 : 3,
                         ricochetRemain: p.ricochetCount,
+                        burstRound: burstRound,
                         _trailTimer: 0,
                     })
                     p.attackDirection.x = -Math.cos(baseAngle)
@@ -2906,7 +3233,7 @@
                 if (p.gunType === 'ultraman') {
                     const beams = 1
                     const beamLife = 0.45
-                    const beamDmg = r2(p.atk * 0.1)
+                    const beamDmg = r2(p.atk * 0.1 * dmgMul)
                     const barrels = (state.selectedGun && state.selectedGun.barrelCount) || 16
                     const barrelSpacing = 4
                     const totalW = (barrels - 1) * barrelSpacing
@@ -2934,6 +3261,7 @@
                                 sparkLine: true,
                                 sparkColor: '#8fe8ff',
                                 damage: beamDmg,
+                                burn: (p.burnLevel || 0) > 0,
                                 life: beamLife,
                                 isHoming: false,
                                 isChild: true,
@@ -3003,7 +3331,7 @@
                         vy: dirY2 * currentSpeed,
                         length: p.bulletLength || 12,
                         width: p.bulletWidth || 1.5,
-                        damage: p.atk,
+                        damage: p.atk * dmgMul,
                         life: 2.5,
                         isHoming: (p.gunType === 'sniper') ? false : ((homing !== undefined) ? homing : true),
                         isChild: false,
@@ -3095,11 +3423,111 @@
                 }
             }
 
+            // 范围溅射伤害（高爆弹 / 爆裂弹共用；不触发吸血、击退与二次爆炸）
+            function applySplashDamage(centerEnemy, hitDmg, radius, ratio) {
+                for (const other of state.enemies) {
+                    if (other === centerEnemy || other.hp <= 0) continue
+                    const dx = other.x - centerEnemy.x
+                    const dy = other.y - centerEnemy.y
+                    const rr = radius + other.radius
+                    if (dx * dx + dy * dy <= rr * rr) {
+                        other.hp = r2(other.hp - hitDmg * ratio)
+                        other.flashTimer = 0.2
+                    }
+                }
+            }
+
+            // 获取玩家当前移动意图方向（闪避方向）：摇杆 > 键盘 WASD > 鼠标移动方向 > 朝向
+            function getPlayerMoveDir() {
+                const p = state.player
+                if (state.joyActive && (state.joyDX !== 0 || state.joyDY !== 0)) {
+                    const len = Math.hypot(state.joyDX, state.joyDY) || 1
+                    return { x: state.joyDX / len, y: state.joyDY / len }
+                }
+                if (state.controlMode === 'keyboard') {
+                    let mx = 0,
+                        my = 0
+                    if (state.keys.w) my -= 1
+                    if (state.keys.s) my += 1
+                    if (state.keys.a) mx -= 1
+                    if (state.keys.d) mx += 1
+                    if (mx !== 0 || my !== 0) {
+                        const len = Math.hypot(mx, my)
+                        return { x: mx / len, y: my / len }
+                    }
+                } else {
+                    const dx = state.targetX - p.x
+                    const dy = state.targetY - p.y
+                    const len = Math.hypot(dx, dy)
+                    if (len > 2) return { x: dx / len, y: dy / len }
+                }
+                const fx = p.facingDir && typeof p.facingDir.x === 'number' ? p.facingDir.x : 1
+                const fy = p.facingDir && typeof p.facingDir.y === 'number' ? p.facingDir.y : 0
+                const len = Math.hypot(fx, fy)
+                if (len > 0.0001) return { x: fx / len, y: fy / len }
+                return { x: 1, y: 0 }
+            }
+
+            // 闪避拖影残影
+            function spawnDodgeGhost(p) {
+                state.ghosts.push({
+                    x: p.x,
+                    y: p.y,
+                    radius: p.radius,
+                    life: 0.28,
+                    maxLife: 0.28,
+                    color: '#8fe8ff',
+                    dodge: true,
+                })
+            }
+
+            // 触发闪避（空格键）
+            function triggerDodge() {
+                const p = state.player
+                if (!state.selectedGun || state.gameOver || state.paused || state.gamePaused) return false
+                if (p.dodgeTimer > 0 || p.dodgeRemain > 0 || p.dodgeCooldown > 0) return false
+                const dir = getPlayerMoveDir()
+                p.dodgeDirX = dir.x
+                p.dodgeDirY = dir.y
+                p.dodgeRemain = DODGE_DISTANCE
+                p.dodgeTimer = DODGE_DURATION
+                p.dodgeGhostTimer = 0
+                spawnDodgeGhost(p)
+                return true
+            }
+
+            // 玩家受击统一入口：统一处理无敌帧、受伤闪红与死亡判定
+            function hurtPlayer(amount, opts = {}) {
+                const p = state.player
+                if (state.gameOver) return false
+                // 闪避期间无敌（含毒雾等 DoT 也不受伤）
+                if (p.dodgeTimer > 0 || p.dodgeRemain > 0) return false
+                const ignoreInvuln = !!opts.ignoreInvuln
+                if (!ignoreInvuln && p.invulnTimer > 0) return false
+                // 减伤卡：按比例减免受到的伤害
+                p.hp = r2(p.hp - amount * (1 - (p.damageReduction || 0)))
+                if (opts.flash !== false) p.hurtFlashTimer = 0.2
+                if (!ignoreInvuln) p.invulnTimer = 0.3
+                if (p.hp <= 0) {
+                    p.hp = 0
+                    gameOver()
+                }
+                return true
+            }
+
+            let speedMultValue = 1.0 // 缓存的引擎速度倍率（避免每帧读取滑杆 DOM）
+            let uiAccum = 0 // HUD 刷新节流累计时间
+
             /* ─── 核心更新 ────────────────────────── */
             function update(dt) {
                 if (state.gamePaused || state.gameOver || !state.selectedGun || state.paused) return
                 const p = state.player
-                const speedMult = parseFloat(speedMultSlider.value) || 1.0
+                const speedMult = speedMultValue
+
+                // 特效计时器按 dt 推进（原在 render 中按帧衰减，受帧率影响且暂停时仍在流逝）
+                if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt)
+                if (state.flashRed > 0) state.flashRed = Math.max(0, state.flashRed - dt * 2.4)
+                if (state.enrageWarnTimer > 0) state.enrageWarnTimer = Math.max(0, state.enrageWarnTimer - dt)
 
                 if (p.hurtFlashTimer > 0) {
                     p.hurtFlashTimer -= dt
@@ -3110,6 +3538,16 @@
                     p.invulnTimer -= dt
                     if (p.invulnTimer < 0) p.invulnTimer = 0
                 }
+                // 闪避冷却与无敌计时（冷却在位移结束后开始计算）
+                if (p.dodgeCooldown > 0) {
+                    p.dodgeCooldown -= dt
+                    if (p.dodgeCooldown < 0) p.dodgeCooldown = 0
+                }
+                if (p.dodgeTimer > 0) {
+                    p.dodgeTimer -= dt
+                    if (p.dodgeTimer < 0) p.dodgeTimer = 0
+                }
+                if (p._stealTextTimer > 0) p._stealTextTimer = Math.max(0, p._stealTextTimer - dt)
 
                 // ---- 束缚减速区域更新 + 中毒持续伤害（先于移动计算） ----
                 state._playerSlowed = false
@@ -3122,29 +3560,26 @@
                     }
                     if (dist(z, p) < z.radius + p.radius) {
                         state._playerSlowed = true
-                        // 进入毒雾即中毒 2.5s（站在雾内持续刷新，离开后继续掉血）
-                        p.mistPoisonTimer = 2.5
+                        // 进入毒雾即中毒（时长取配置 webPoisonTime；站在雾内持续刷新，离开后继续掉血）
+                        p.mistPoisonTimer = MOTHER.webPoisonTime
                         p._mistDps = z.dps || 1
                     }
                 }
-                // 毒雾中毒持续伤害（离开毒雾后仍持续）
+                // 毒雾中毒持续伤害（离开毒雾后仍持续；DoT 不触发受击无敌帧）
                 if (p.mistPoisonTimer > 0) {
                     p.mistPoisonTimer -= dt
                     p._mistTick = (p._mistTick || 0) + dt
                     if (p._mistTick >= 0.5) {
                         p._mistTick -= 0.5
                         const mistDmg = (p._mistDps || 1) * 0.5
-                        p.hp = r2(p.hp - mistDmg)
-                        spawnFloatText(p.x, p.y - p.radius - 24, '-' + mistDmg.toFixed(2), '#8bc34a')
-                        if (p.hp <= 0) {
-                            p.hp = 0
-                            gameOver()
+                        if (hurtPlayer(mistDmg, { ignoreInvuln: true, flash: false })) {
+                            spawnFloatText(p.x, p.y - p.radius - 24, '-' + mistDmg.toFixed(2), '#8bc34a')
                         }
                     }
                 }
                 if (p.poisonTimer > 0) {
                     p.poisonTimer -= dt
-                    p.hp = r2(p.hp - p.poisonDps * dt)
+                    hurtPlayer(p.poisonDps * dt, { ignoreInvuln: true, flash: false })
                     // 中毒跳字：每 0.5s 飘一次实际扣血量（对应 0.5s 内的毒伤）
                     p._poisonTick = (p._poisonTick || 0) + dt
                     if (p._poisonTick >= 0.5) {
@@ -3163,13 +3598,27 @@
                             color: '#6fdc6f',
                         })
                     }
-                    if (p.hp <= 0) {
-                        p.hp = 0
-                        gameOver()
-                    }
                 }
 
-                if (state.joyActive && (state.joyDX !== 0 || state.joyDY !== 0)) {
+                if (p.dodgeRemain > 0) {
+                    // 闪避位移：短距离冲刺，期间覆盖普通移动并留下拖影
+                    const dodgeSpeed = DODGE_DISTANCE / DODGE_DURATION
+                    const step = Math.min(dodgeSpeed * dt, p.dodgeRemain)
+                    p.x += p.dodgeDirX * step
+                    p.y += p.dodgeDirY * step
+                    p.dodgeRemain -= step
+                    p.dodgeGhostTimer -= dt
+                    if (p.dodgeGhostTimer <= 0) {
+                        spawnDodgeGhost(p)
+                        p.dodgeGhostTimer = 0.02
+                    }
+                    if (p.dodgeRemain <= 0) {
+                        // 位移完成：结束无敌并开始计算冷却
+                        p.dodgeRemain = 0
+                        p.dodgeTimer = 0
+                        p.dodgeCooldown = DODGE_COOLDOWN
+                    }
+                } else if (state.joyActive && (state.joyDX !== 0 || state.joyDY !== 0)) {
                     // 移动端摇杆：方向 * 速度 持续移动（束缚区域内减速）
                     const joySpeed = p.speed * speedMult * (state._playerSlowed ? 0.5 : 1) * p.speedMul
                     p.x += state.joyDX * joySpeed * dt
@@ -3254,11 +3703,11 @@
                             }
                             p.attackTimer = gunAttackInterval(p)
                             // 加特林预热：持续射击转速提升
-                            if (p.gunType === 'gatling') p.gatlingSpin = Math.min(1, (p.gatlingSpin || 0) + 0.045)
+                            if (p.gunType === 'gatling') p.gatlingSpin = Math.min(1, (p.gatlingSpin || 0) + gatlingSpinRate(p, true))
                         } else {
                             p.attackTimer = 0.05
                             // 停止射击：转速衰减
-                            if (p.gunType === 'gatling') p.gatlingSpin = Math.max(0, (p.gatlingSpin || 0) - 0.03)
+                            if (p.gunType === 'gatling') p.gatlingSpin = Math.max(0, (p.gatlingSpin || 0) - gatlingSpinRate(p, false))
                         }
                     } else if (nearest && nearDist < p.range && !p.reloading) {
                         fireAttackBatch(nearest)
@@ -3271,11 +3720,11 @@
                         }
                         p.attackTimer = gunAttackInterval(p)
                         // 加特林预热：持续射击转速提升
-                        if (p.gunType === 'gatling') p.gatlingSpin = Math.min(1, (p.gatlingSpin || 0) + 0.045)
+                        if (p.gunType === 'gatling') p.gatlingSpin = Math.min(1, (p.gatlingSpin || 0) + gatlingSpinRate(p, true))
                     } else {
                         p.attackTimer = 0.05
                         // 停止射击：转速衰减
-                        if (p.gunType === 'gatling') p.gatlingSpin = Math.max(0, (p.gatlingSpin || 0) - 0.03)
+                        if (p.gunType === 'gatling') p.gatlingSpin = Math.max(0, (p.gatlingSpin || 0) - gatlingSpinRate(p, false))
                     }
                 }
 
@@ -3317,7 +3766,8 @@
                     proj.y += proj.vy * dt
                     proj.life -= dt
 
-                    if (proj.life > 0.1) {
+                    // 火花线类子弹（加特林/奥特曼）本身已有线段表现，跳过通用拖尾粒子以减轻粒子压力
+                    if (!proj.sparkLine && proj.life > 0.1) {
                         const trailCount = 1
                         for (let t = 0; t < trailCount; t++) {
                             const trailLife = rand(0.08, 0.2)
@@ -3360,10 +3810,14 @@
                         }
                     }
 
+                    let projRemoved = false
                     for (let j = state.enemies.length - 1; j >= 0; j--) {
                         const e = state.enemies[j]
                         if (proj.hitEnemies.has(e)) continue
-                        if (dist(proj, e) < proj.radius + e.radius) {
+                        const hitR = proj.radius + e.radius
+                        const pdx = proj.x - e.x
+                        const pdy = proj.y - e.y
+                        if (pdx * pdx + pdy * pdy < hitR * hitR) {
                             let hitDmg = proj.damage
                             if (e.type === 'shield') {
                                 // 护盾怪：从玩家方向打来的子弹被护盾减伤 50%（绕后/弹射可打全额）
@@ -3378,6 +3832,9 @@
                                 let da = Math.abs(hitAng - e.chargeAngle)
                                 if (da > Math.PI) da = Math.PI * 2 - da
                                 if (da < Math.PI / 2) hitDmg = hitDmg * 0.5
+                            }
+                            if (e.isBoss && (p.armorPiercerLevel || 0) > 0) {
+                                hitDmg = hitDmg * (1 + 0.15 * p.armorPiercerLevel)
                             }
                             if (e.isBoss) {
                                 // Boss 霸体：不受击退；有霸体时 40% 伤害转为霸体消耗（减伤），霸体耗尽进入破防静止
@@ -3396,19 +3853,46 @@
                             } else {
                                 e.hp = r2(e.hp - hitDmg)
                             }
-                            // 灼烧射线（奥特曼专属）：命中附加 2s 灼烧 DoT
                             if (proj.burn && e.hp > 0) {
-                                e.burnTimer = 2
-                                e.burnDps = Math.max(e.burnDps || 0, r2(p.atk * 0.5))
+                                let burnDur = BURN_DURATION
+                                let burnMul = BURN_DPS_MULT
+                                if (p.gunType === 'shotgun' && (p.sgBurnLevel || 0) > 0) {
+                                    burnDur = SG_BURN_DURATION[p.sgBurnLevel]
+                                    burnMul = SG_BURN_DPS_MULT[p.sgBurnLevel]
+                                }
+                                e.burnTimer = Math.max(e.burnTimer || 0, burnDur)
+                                e.burnDps = Math.max(e.burnDps || 0, r2(p.atk * burnMul))
                             }
                             e.flashTimer = 0.2
                             playHitSound(state.selectedGun)
                             spawnHitParticles(proj.x, proj.y, 16)
 
                             if (p.lifeSteal > 0 && p.hp < p.maxHp) {
-                                p.hp = r2(Math.min(p.hp + p.lifeSteal, p.maxHp))
-                                // 未满血时在玩家上方显示绿色数值反馈
-                                spawnFloatText(p.x, p.y - p.radius - 12, '+' + p.lifeSteal.toFixed(1), '#7CFC00')
+                                // 普攻吸血：按武器系数折算每次命中回复量，避免高射速武器回血失衡
+                                const heal = p.lifeSteal * (LIFE_STEAL_GUN_COEFF[p.gunType] ?? 1)
+                                if (heal > 0) {
+                                    p.hp = Math.round(Math.min(p.maxHp, p.hp + heal) * 1000) / 1000
+                                    p._stealHealAccum = (p._stealHealAccum || 0) + heal
+                                    // 限频飘字：累计一小段时间的回复量再显示，避免高射速武器刷屏
+                                    if ((p._stealTextTimer || 0) <= 0) {
+                                        spawnFloatText(p.x, p.y - p.radius - 12, '+' + p._stealHealAccum.toFixed(2), '#7CFC00')
+                                        p._stealHealAccum = 0
+                                        p._stealTextTimer = 0.35
+                                    }
+                                }
+                            }
+
+                            // 狙击高爆弹：主目标额外 10% 命中伤害 + 70px 范围 30%/45% 溅射（可与穿透叠加）
+                            if (p.gunType === 'sniper' && (p.highExplosiveLevel || 0) > 0) {
+                                const lv = p.highExplosiveLevel
+                                e.hp = r2(e.hp - hitDmg * 0.1)
+                                applySplashDamage(e, hitDmg, 70, 0.30 + 0.15 * (lv - 1))
+                                state.attackFx.push({ type: 'blast', x: proj.x, y: proj.y, angle: 0, life: MELEE_ATTACK_FX_LIFE })
+                            }
+                            // 散弹爆裂弹 / 加特林爆裂弹：命中范围 50% 溅射
+                            if (proj.burstShell || proj.burstRound) {
+                                applySplashDamage(e, hitDmg, proj.burstShell ? 65 : 55, 0.5)
+                                state.attackFx.push({ type: 'blast', x: proj.x, y: proj.y, angle: 0, life: MELEE_ATTACK_FX_LIFE })
                             }
 
                             if (!e.isBoss) {
@@ -3496,12 +3980,13 @@
                                 proj.pierceRemain--
                             } else {
                                 state.projectiles.splice(i, 1)
+                                projRemoved = true
                                 break
                             }
                         }
                     }
 
-                    if (state.projectiles[i] && (proj.life <= 0 || proj.x < -50 || proj.x > worldW + 50 || proj.y < -50 ||
+                    if (!projRemoved && (proj.life <= 0 || proj.x < -50 || proj.x > worldW + 50 || proj.y < -50 ||
                             proj.y > worldH + 50)) {
                         state.projectiles.splice(i, 1)
                     }
@@ -3621,6 +4106,8 @@
 
                 // ---- 敌人 AI ----
                 for (const e of state.enemies) {
+                    // 本帧已死亡（hp<=0）的敌人不再行动/攻击，避免“死了还能出手”
+                    if (e.hp <= 0) continue
                     const dx2 = p.x - e.x,
                         dy2 = p.y - e.y,
                         d2 = Math.hypot(dx2, dy2)
@@ -3664,13 +4151,13 @@
 
                     if (e.isArtilleryBoss) {
                         // ---- 大型远程 Boss：技能状态机 ----
-                        if (!e.enraged && e.hp <= e.maxHp * 0.5) startBossPhase(e, e.stage2 ? 'enrage2' : 'enrage1')
+                        if (!e.enraged && e.hp <= e.maxHp * MOTHER.enrageHpRatio) startBossPhase(e, e.stage2 ? 'enrage2' : 'enrage1')
                         const sf = bossStageF(e)
                         // 伤害倍率按阶段档位；范围倍率；子弹密度：一阶段普通 2/3，其余满额
                         const artDmgF = sf.dmg
                         const artSk = sf.range
                         const artDensity = (e.stage2 || e.enraged) ? 1 : 2 / 3
-                        const keepDist = 320
+                        const keepDist = e.preferredDist || ARTY.preferredDist || 320
                         if (e.skillState === 'idle') {
                             // 风筝走位：保持中距离
                             if (d2 > 1) {
@@ -3763,8 +4250,9 @@
                             // 技能2：全屏环形散射 16 颗
                             e.skillTimer -= dt
                             if (e.skillTimer <= 0) {
-                                for (let bi = 0; bi < Math.round(ARTY.radialCount * artDensity); bi++) {
-                                    const a = (bi / 16) * Math.PI * 2
+                                const radialCount = Math.round(ARTY.radialCount * artDensity)
+                                for (let bi = 0; bi < radialCount; bi++) {
+                                    const a = (bi / Math.max(1, radialCount)) * Math.PI * 2
                                     state.enemyProjectiles.push({
                                         x: e.x,
                                         y: e.y,
@@ -3850,7 +4338,7 @@
                         updateMotherBoss(e, p, dx2, dy2, d2, dt, speedMult)
                     } else if (e.isMeleeBoss) {
                         // ---- 大型近战 Boss：攻击状态机 ----
-                        if (e.isLargeBoss && !e.enraged && e.hp <= e.maxHp * 0.5) startBossPhase(e, e.stage2 ? 'enrage2' : 'enrage1')
+                        if (e.isLargeBoss && !e.enraged && e.hp <= e.maxHp * MOTHER.enrageHpRatio) startBossPhase(e, e.stage2 ? 'enrage2' : 'enrage1')
                         // 普通 Boss（isMeleeBoss 但非大型）不参与阶段档位缩放
                         const meleeDmgF = e.isLargeBoss ? bossStageF(e).dmg : 1
                         if (e.attackState === 'idle') {
@@ -3899,19 +4387,15 @@
                                     spawnMeleeAttackFx(e)
                                     if (meleeBossHitTest(e, p)) {
                                         const damageAmount = r2(e.damage * meleeDmgF)
-                                        p.hp = r2(p.hp - damageAmount)
-                                        p.hurtFlashTimer = 0.2
-                                        // 击退玩家
-                                        const kd = d2 || 1
-                                        p.x += (dx2 / kd) * 110
-                                        p.y += (dy2 / kd) * 110
-                                        p.x = clamp(p.x, 5, worldW - 5)
-                                        p.y = clamp(p.y, 5, worldH - 5)
-                                        spawnPlayerKnockbackTrail(p.x, p.y, dx2 / kd, dy2 / kd, 110)
-                                        spawnPlayerHitParticles(p.x, p.y, 22)
-                                        if (p.hp <= 0) {
-                                            p.hp = 0
-                                            gameOver()
+                                        if (hurtPlayer(damageAmount)) {
+                                            // 击退玩家
+                                            const kd = d2 || 1
+                                            p.x += (dx2 / kd) * 110
+                                            p.y += (dy2 / kd) * 110
+                                            p.x = clamp(p.x, 5, worldW - 5)
+                                            p.y = clamp(p.y, 5, worldH - 5)
+                                            spawnPlayerKnockbackTrail(p.x, p.y, dx2 / kd, dy2 / kd, 110)
+                                            spawnPlayerHitParticles(p.x, p.y, 22)
                                         }
                                     }
                                     e.attackState = 'recover'
@@ -3939,18 +4423,14 @@
                                 const reach = Math.hypot(p.x - e.x, p.y - e.y)
                                 if (reach < e.radius + p.radius + 50) {
                                     const damageAmount = r2(e.damage * meleeDmgF)
-                                    p.hp = r2(p.hp - damageAmount)
-                                    p.hurtFlashTimer = 0.2
-                                    const kd = reach || 1
-                                    p.x += ((p.x - e.x) / kd) * 140
-                                    p.y += ((p.y - e.y) / kd) * 140
-                                    p.x = clamp(p.x, 5, worldW - 5)
-                                    p.y = clamp(p.y, 5, worldH - 5)
-                                    spawnPlayerKnockbackTrail(p.x, p.y, (p.x - e.x) / kd, (p.y - e.y) / kd, 140)
-                                    spawnPlayerHitParticles(p.x, p.y, 22)
-                                    if (p.hp <= 0) {
-                                        p.hp = 0
-                                        gameOver()
+                                    if (hurtPlayer(damageAmount)) {
+                                        const kd = reach || 1
+                                        p.x += ((p.x - e.x) / kd) * 140
+                                        p.y += ((p.y - e.y) / kd) * 140
+                                        p.x = clamp(p.x, 5, worldW - 5)
+                                        p.y = clamp(p.y, 5, worldH - 5)
+                                        spawnPlayerKnockbackTrail(p.x, p.y, (p.x - e.x) / kd, (p.y - e.y) / kd, 140)
+                                        spawnPlayerHitParticles(p.x, p.y, 22)
                                     }
                                 }
                                 if (e.nextSkill && e.nextSkill !== 'dash') {
@@ -3985,10 +4465,7 @@
                                 // 自爆：范围伤害 + 爆炸视觉特效，自身死亡
                                 if (d2 < BOMBER_BLAST_RADIUS + p.radius) {
                                     const dmg = Math.max(1, Math.floor(e.damage * 1.5))
-                                    p.hp = r2(p.hp - dmg)
-                                    p.hurtFlashTimer = 0.2
-                                    spawnPlayerHitParticles(p.x, p.y, 20)
-                                    if (p.hp <= 0) { p.hp = 0; gameOver() }
+                                    if (hurtPlayer(dmg)) spawnPlayerHitParticles(p.x, p.y, 20)
                                 }
                                 // 爆炸特效：冲击波环 + 白闪 + 大量橙红粒子
                                 state.attackFx.push({ type: 'nova', x: e.x, y: e.y, angle: 0, life: 0.35, maxLife: 0.35, radius: BOMBER_BLAST_RADIUS })
@@ -4040,15 +4517,14 @@
                             }
                             if (d2 < e.radius + p.radius + 6) {
                                 const dmg = Math.max(1, Math.floor(e.damage * 1.5))
-                                p.hp = r2(p.hp - dmg)
-                                p.hurtFlashTimer = 0.2
-                                const kd = d2 || 1
-                                p.x += (dx2 / kd) * 120
-                                p.y += (dy2 / kd) * 120
-                                p.x = clamp(p.x, 5, worldW - 5)
-                                p.y = clamp(p.y, 5, worldH - 5)
-                                spawnPlayerHitParticles(p.x, p.y, 20)
-                                if (p.hp <= 0) { p.hp = 0; gameOver() }
+                                if (hurtPlayer(dmg)) {
+                                    const kd = d2 || 1
+                                    p.x += (dx2 / kd) * 120
+                                    p.y += (dy2 / kd) * 120
+                                    p.x = clamp(p.x, 5, worldW - 5)
+                                    p.y = clamp(p.y, 5, worldH - 5)
+                                    spawnPlayerHitParticles(p.x, p.y, 20)
+                                }
                             }
                             if (e.chargeDist <= 0) {
                                 e.chargeState = 'stun'
@@ -4153,14 +4629,7 @@
 
                         e.attackCooldown -= dt
                         if (d2 < e.radius + p.radius && e.attackCooldown <= 0) {
-                            const damageAmount = e.damage
-                            p.hp = r2(p.hp - damageAmount)
-                            p.hurtFlashTimer = 0.2
-                            e.attackCooldown = e.attackInterval
-                            if (p.hp <= 0) {
-                                p.hp = 0
-                                gameOver()
-                            }
+                            if (hurtPlayer(e.damage)) e.attackCooldown = e.attackInterval
                         }
                     }
                 }
@@ -4177,13 +4646,7 @@
                             const db = dist(c, p)
                             if (db < c.blastRadius + p.radius) {
                                 const dmg = c.damage
-                                p.hp = r2(p.hp - dmg)
-                                p.hurtFlashTimer = 0.2
-                                spawnPlayerHitParticles(p.x, p.y, 22)
-                                if (p.hp <= 0) {
-                                    p.hp = 0
-                                    gameOver()
-                                }
+                                if (hurtPlayer(dmg)) spawnPlayerHitParticles(p.x, p.y, 22)
                             }
                             state.attackFx.push({ type: 'blast', x: c.x, y: c.y, angle: 0, life: MELEE_ATTACK_FX_LIFE })
                             state.cannonballs.splice(i, 1)
@@ -4212,26 +4675,16 @@
                     proj.life -= dt
 
                     if (dist(proj, p) < proj.radius + p.radius) {
-                        if (p.invulnTimer > 0) {
-                            // 受击无敌帧内：弹幕被挡下但不造成伤害
-                            state.enemyProjectiles.splice(i, 1)
-                            continue
-                        }
-                        const damageAmount = proj.damage
-                        p.hp = r2(p.hp - damageAmount)
-                        p.hurtFlashTimer = 0.2
-                        p.invulnTimer = 0.3
-                        spawnPlayerHitParticles(proj.x, proj.y, 18)
-                        if (proj.kind === 'venom') {
-                            // 毒液弹：附加中毒（4s 持续伤害，主伤害靠毒）
-                            p.poisonTimer = MOTHER.venomPoisonTime
-                            p.poisonDps = proj.poisonDps || MOTHER.venomPoisonDps
+                        // 受击无敌帧内：弹幕被挡下但不造成伤害；命中才附加毒效果
+                        if (hurtPlayer(proj.damage)) {
+                            spawnPlayerHitParticles(proj.x, proj.y, 18)
+                            if (proj.kind === 'venom') {
+                                // 毒液弹：附加中毒（时长/伤害按配置，主伤害靠毒）
+                                p.poisonTimer = MOTHER.venomPoisonTime
+                                p.poisonDps = proj.poisonDps || MOTHER.venomPoisonDps
+                            }
                         }
                         state.enemyProjectiles.splice(i, 1)
-                        if (p.hp <= 0) {
-                            p.hp = 0
-                            gameOver()
-                        }
                         continue
                     }
 
@@ -4258,7 +4711,8 @@
                         deadEnemies.splice(di, 1)
                     }
                 }
-                if (deadEnemies.length === 0 && bossKilled) bossKilled = false
+                // 复活剔除后重算：必须真正有 Boss 留在 deadEnemies 里才算击杀（避免复活的 Boss 被误判掉落）
+                bossKilled = deadEnemies.some(e => e.isBoss)
 
                 for (const e of deadEnemies) {
                     if (e.waveId === state.currentWaveId) {
@@ -4274,10 +4728,7 @@
                     if (e.type === 'bomber' && !e.exploding) {
                         if (dist(e, p) < 55 + p.radius) {
                             const dmg = Math.max(1, Math.floor(e.damage * 0.75))
-                            p.hp = r2(p.hp - dmg)
-                            p.hurtFlashTimer = 0.2
-                            spawnPlayerHitParticles(p.x, p.y, 16)
-                            if (p.hp <= 0) { p.hp = 0; gameOver() }
+                            if (hurtPlayer(dmg)) spawnPlayerHitParticles(p.x, p.y, 16)
                         }
                         // 被击杀小爆炸特效
                         state.attackFx.push({ type: 'blast', x: e.x, y: e.y, angle: 0, life: 0.25 })
@@ -4324,10 +4775,12 @@
                         const stealChance = p.stealLevel > 0 ? STEAL_CHANCES[p.stealLevel] : 0
                         if (stealChance > 0) {
                             for (let si = 0; si < realKills; si++) {
+                                if ((state._stealProcsThisWave || 0) >= getStealProcsCap(state.wave)) break
                                 if (Math.random() < stealChance) {
-                                    p.atk = r2(p.atk + STEAL_ATK_BONUS)
+                                    state._stealProcsThisWave = (state._stealProcsThisWave || 0) + 1
+                                    p.atk = r2(p.atk * (1 + STEAL_ATK_PCT))
                                     // 吸取成功：玩家身上向上飘浮金色文字反馈
-                                    spawnFloatText(p.x, p.y - p.radius - 12, '+' + STEAL_ATK_BONUS.toFixed(1), '#ffd700')
+                                    spawnFloatText(p.x, p.y - p.radius - 12, '+' + (Math.round(STEAL_ATK_PCT * 1000) / 10) + '% 攻击', '#ffd700')
                                 }
                             }
                         }
@@ -4353,12 +4806,23 @@
                     }
                 }
 
-                updateUI()
+                // 粒子/死亡粉末数量上限：超出时丢弃最旧的，避免高射速长局堆积拖慢渲染
+                if (state.particles.length > MAX_PARTICLES) state.particles.splice(0, state.particles.length - MAX_PARTICLES)
+                if (state.dust.length > MAX_DUST) state.dust.splice(0, state.dust.length - MAX_DUST)
+
+                // HUD 刷新节流（20Hz），减少每帧 DOM 写入
+                uiAccum += dt
+                if (uiAccum >= 0.05) {
+                    uiAccum = 0
+                    updateUI()
+                }
             }
 
             /* ─── 渲染 ────────────────────────────── */
             function render() {
                 ctx.clearRect(0, 0, canvasW, canvasH)
+                const nowMs = performance.now()
+                const nowSec = nowMs / 1000
 
                 // 相机：电脑端边缘滚动（中央 60% 死区相机不动，贴近边缘才跟随）；手机端玩家居中跟随
                 if (state.selectedGun) {
@@ -4384,7 +4848,6 @@
                 let shakeX = 0,
                     shakeY = 0
                 if (state.shakeTimer > 0) {
-                    state.shakeTimer -= 1 / 60
                     shakeX = (Math.random() - 0.5) * state.shakePower
                     shakeY = (Math.random() - 0.5) * state.shakePower
                 }
@@ -4415,11 +4878,17 @@
                                 const rr = t.size * (0.5 + Math.random() * 0.6)
                                 t.verts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr })
                             }
+                            // 预创建径向渐变，避免每帧重建（每个陨石只创建一次）
+                            const g = ctx.createRadialGradient(t.x - t.size * 0.35, t.y - t.size * 0.35, 1, t.x, t.y, t.size * 1.5)
+                            g.addColorStop(0, 'rgba(120,140,175,0.35)')
+                            g.addColorStop(0.55, 'rgba(65,75,100,0.5)')
+                            g.addColorStop(1, 'rgba(28,32,48,0.55)')
+                            t.grad = g
                         }
                         state._terrain.push(t)
                     }
                 }
-                const terrainTime = performance.now() / 1000
+                const terrainTime = nowSec
                 for (const t of state._terrain) {
                     if (t.x < camX - 40 || t.x > camX + canvasW + 40 || t.y < camY - 40 || t.y > camY + canvasH + 40) continue
                     // 漂浮动画：轻微上下浮动
@@ -4436,11 +4905,7 @@
                             else ctx.lineTo(px, py)
                         }
                         ctx.closePath()
-                        const grad = ctx.createRadialGradient(t.x - t.size * 0.35, ty - t.size * 0.35, 1, t.x, ty, t.size * 1.5)
-                        grad.addColorStop(0, 'rgba(120,140,175,0.35)')
-                        grad.addColorStop(0.55, 'rgba(65,75,100,0.5)')
-                        grad.addColorStop(1, 'rgba(28,32,48,0.55)')
-                        ctx.fillStyle = grad
+                        ctx.fillStyle = t.grad
                         ctx.fill()
                     } else if (t.type === 2) {
                         // 空间裂缝：紫光折线，亮度脉动
@@ -4479,7 +4944,7 @@
                 }
                 for (const star of state._stars) {
                     // 星星闪烁（alpha 脉动）
-                    const tw = 0.6 + 0.4 * Math.sin(performance.now() / 1000 * 2 + star.x)
+                    const tw = 0.6 + 0.4 * Math.sin(nowSec * 2 + star.x)
                     ctx.globalAlpha = star.alpha * tw
                     ctx.fillStyle = '#fff'
                     ctx.beginPath()
@@ -4555,17 +5020,15 @@
                         continue
                     }
                     const len = proj.length || 12
-                    const endX = proj.x + (proj.vx / Math.hypot(proj.vx, proj.vy)) * len
-                    const endY = proj.y + (proj.vy / Math.hypot(proj.vx, proj.vy)) * len
-                    ctx.shadowColor = 'rgba(255,255,255,0.2)'
-                    ctx.shadowBlur = 8
+                    const pSpd = Math.hypot(proj.vx, proj.vy) || 1
+                    const endX = proj.x + (proj.vx / pSpd) * len
+                    const endY = proj.y + (proj.vy / pSpd) * len
                     ctx.beginPath()
                     ctx.moveTo(proj.x, proj.y)
                     ctx.lineTo(endX, endY)
                     ctx.strokeStyle = proj.isChild ? '#aaddff' : '#88ddff'
                     ctx.lineWidth = proj.width || 1.5
                     ctx.stroke()
-                    ctx.shadowBlur = 0
                     if (proj.pierceRemain > 0) {
                         ctx.fillStyle = 'rgba(255,255,255,0.3)'
                         ctx.font = '10px monospace'
@@ -4655,7 +5118,7 @@
                         ctx.stroke()
                     } else {
                         // 普通炮弹：引信闪烁 + 倒计时
-                        const fusePulse = 0.4 + 0.6 * Math.abs(Math.sin(performance.now() / 90))
+                        const fusePulse = 0.4 + 0.6 * Math.abs(Math.sin(nowMs / 90))
                         ctx.beginPath()
                         ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2)
                         ctx.fillStyle = 'rgba(255,120,60,' + (0.25 + 0.3 * fusePulse).toFixed(3) + ')'
@@ -4718,7 +5181,7 @@
                         const enraged = e.enraged
                         const body = enraged ? 'rgba(0,200,90,0.42)' : 'rgba(90,220,140,0.3)'
                         const edge = enraged ? 'rgba(80,255,150,1)' : 'rgba(120,240,170,0.9)'
-                        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 3)
+                        const pulse = 0.5 + 0.5 * Math.sin(nowMs / 1000 * 3)
                         const rad = e.radius * (1 + (enraged ? pulse * 0.1 : 0))
                         ctx.beginPath()
                         ctx.arc(e.x, e.y, rad, 0, Math.PI * 2)
@@ -4729,7 +5192,7 @@
                         ctx.stroke()
                         // 环绕触须斑点
                         for (let k = 0; k < 6; k++) {
-                            const a = performance.now() / 1000 * 1.2 + k * Math.PI / 3
+                            const a = nowMs / 1000 * 1.2 + k * Math.PI / 3
                             ctx.beginPath()
                             ctx.arc(e.x + Math.cos(a) * rad * 0.85, e.y + Math.sin(a) * rad * 0.85, 3.5, 0, Math.PI * 2)
                             ctx.fillStyle = edge
@@ -4737,7 +5200,7 @@
                         }
                         // 孵化 / 束缚预警圈
                         for (const w of e.motherWarns || []) {
-                            const wp = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 8)
+                            const wp = 0.5 + 0.5 * Math.sin(nowMs / 1000 * 8)
                             const wr = w.kind === 'web' ? 90 : 16
                             ctx.beginPath()
                             ctx.arc(w.x, w.y, wr, 0, Math.PI * 2)
@@ -4799,14 +5262,14 @@
                     if (e.isBoss) {
                         // 霸体视觉：有霸体时金色细环；破防静止时黄色闪烁
                         if (e.armor > 0) {
-                            const ar = e.radius + 6 + 2 * Math.sin(performance.now() / 300)
+                            const ar = e.radius + 6 + 2 * Math.sin(nowMs / 300)
                             ctx.beginPath()
                             ctx.arc(e.x, e.y, ar, 0, Math.PI * 2)
                             ctx.strokeStyle = 'rgba(255,215,80,0.5)'
                             ctx.lineWidth = 1.5
                             ctx.stroke()
                         } else if (e.armorBreakTimer > 0) {
-                            const fp = 0.5 + 0.5 * Math.sin(performance.now() / 80)
+                            const fp = 0.5 + 0.5 * Math.sin(nowMs / 80)
                             ctx.beginPath()
                             ctx.arc(e.x, e.y, e.radius + 6, 0, Math.PI * 2)
                             ctx.strokeStyle = 'rgba(255,220,120,' + (0.4 + 0.4 * fp).toFixed(3) + ')'
@@ -4831,7 +5294,7 @@
 
                     // 特殊怪视觉提示：自爆预警圈 / 冲锋预警条 / 治疗怪十字
                     if (e.type === 'bomber' && e.exploding) {
-                        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 12)
+                        const pulse = 0.5 + 0.5 * Math.sin(nowMs / 1000 * 12)
                         ctx.beginPath()
                         ctx.arc(e.x, e.y, BOMBER_BLAST_RADIUS * (0.88 + 0.12 * pulse), 0, Math.PI * 2)
                         ctx.strokeStyle = 'rgba(255,80,60,' + (0.35 + 0.35 * pulse).toFixed(3) + ')'
@@ -4878,7 +5341,7 @@
                     }
                     if (e.type === 'sniper' && e.chargeState === 'windup') {
                         // 狙击蓄力：红色瞄准线预警，贯穿整个视口
-                        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * 10)
+                        const pulse = 0.5 + 0.5 * Math.sin(nowMs / 1000 * 10)
                         const lineLen = Math.hypot(canvasW, canvasH) + 200
                         ctx.beginPath()
                         ctx.moveTo(e.x, e.y)
@@ -4920,20 +5383,33 @@
                     }
                 }
 
-                // ---- Boss 冲刺残影 ----
+                // ---- 冲刺残影（Boss 冲刺 / 击退 / 玩家闪避拖影） ----
                 for (const g of state.ghosts) {
-                    ctx.globalAlpha = Math.max(0, g.life / 0.35) * 0.35
-                    ctx.strokeStyle = g.color || '#ffd700'
-                    ctx.lineWidth = 2
-                    ctx.beginPath()
-                    ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2)
-                    ctx.stroke()
+                    if (g.dodge) {
+                        const a = Math.max(0, g.life / (g.maxLife || 0.28))
+                        ctx.globalAlpha = a * 0.5
+                        ctx.fillStyle = g.color || '#8fe8ff'
+                        ctx.beginPath()
+                        ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2)
+                        ctx.fill()
+                        ctx.globalAlpha = a * 0.95
+                        ctx.strokeStyle = '#c8f4ff'
+                        ctx.lineWidth = 1.5
+                        ctx.stroke()
+                    } else {
+                        ctx.globalAlpha = Math.max(0, g.life / 0.35) * 0.35
+                        ctx.strokeStyle = g.color || '#ffd700'
+                        ctx.lineWidth = 2
+                        ctx.beginPath()
+                        ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2)
+                        ctx.stroke()
+                    }
                 }
                 ctx.globalAlpha = 1.0
 
                 // ---- Boss 攻击预警 ----
                 for (const e of state.enemies) {
-                    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 70)
+                    const pulse = 0.5 + 0.5 * Math.sin(nowMs / 70)
                     // 近战 Boss windup 预警
                     if (e.isMeleeBoss && e.attackState === 'windup') {
                         ctx.save()
@@ -5007,7 +5483,7 @@
                     }
                     // 远程 Boss 批次轰炸预警（技能3：多个预警圈）
                     if (e.isArtilleryBoss && e.skillState === 'skill3' && e.bombPlan && e.bombPlan.length > 0) {
-                        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 70)
+                        const pulse = 0.5 + 0.5 * Math.sin(nowMs / 70)
                         for (const bp of e.bombPlan) {
                             ctx.beginPath()
                             ctx.arc(bp.x, bp.y, 40, 0, Math.PI * 2)
@@ -5128,13 +5604,16 @@
                 // ---- 玩家（受伤闪红；无敌帧闪烁） ----
                 if (p.invulnTimer > 0) {
                     // 无敌帧：半透明闪烁提示
-                    const bl = 0.45 + 0.3 * Math.sin(performance.now() / 40)
+                    const bl = 0.45 + 0.3 * Math.sin(nowMs / 40)
                     ctx.globalAlpha = bl
                 }
                 ctx.beginPath()
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2)
                 if (p.hurtFlashTimer > 0) {
                     ctx.strokeStyle = '#ff0000'
+                    ctx.lineWidth = 2.5
+                } else if (p.dodgeTimer > 0) {
+                    ctx.strokeStyle = '#c8f4ff'
                     ctx.lineWidth = 2.5
                 } else if (p.invulnTimer > 0) {
                     ctx.strokeStyle = '#66ccff'
@@ -5148,7 +5627,7 @@
 
                 // 中毒视觉：玩家身体泛绿光
                 if (p.poisonTimer > 0) {
-                    const pa = 0.35 + 0.2 * Math.sin(performance.now() / 200 * 5)
+                    const pa = 0.35 + 0.2 * Math.sin(nowMs / 200 * 5)
                     ctx.beginPath()
                     ctx.arc(p.x, p.y, p.radius + 4, 0, Math.PI * 2)
                     ctx.strokeStyle = 'rgba(90,255,130,' + pa.toFixed(3) + ')'
@@ -5234,7 +5713,7 @@
 
                 // ---- 束缚减速区域（毒雾：多层浮动雾团 + 上浮毒泡，最后消散） ----
                 for (const z of state.webZones) {
-                    const tw = performance.now() / 1000
+                    const tw = nowSec
                     // 消散：最后 1.2s 逐渐变淡
                     const fade = Math.min(1, Math.max(0, z.life / 1.2))
                     // 主雾团 + 多个浮动偏移雾团
@@ -5272,11 +5751,8 @@
                     ctx.font = 'bold 16px monospace'
                     ctx.textAlign = 'center'
                     ctx.textBaseline = 'middle'
-                    ctx.shadowColor = ft.color
-                    ctx.shadowBlur = 8
                     ctx.fillStyle = ft.color
                     ctx.fillText(ft.text, ft.x, ft.y)
-                    ctx.shadowBlur = 0
                 }
                 ctx.globalAlpha = 1.0
 
@@ -5286,7 +5762,7 @@
                 const panelX = canvasW - 195
                 const panelY = 12
                 const panelW = 185
-                const panelH = 225
+                const panelH = 295
                 ctx.strokeStyle = 'rgba(255,255,255,0.1)'
                 ctx.lineWidth = 1
                 ctx.strokeRect(panelX, panelY, panelW, panelH)
@@ -5306,8 +5782,11 @@
                     `平行 ${p.parallelCount}/${MAX_PARALLEL}`,
                     `散射 ${p.scatterCount}/${MAX_SCATTER}`,
                     `吸血 ${p.lifeSteal.toFixed(2)}/${MAX_LIFE_STEAL.toFixed(1)}`,
-                    `吸取 ${p.stealLevel > 0 ? Math.round(STEAL_CHANCES[p.stealLevel] * 100) + '%' : '0%'}`,
+                    `吸取 ${p.stealLevel > 0 ? Math.round(STEAL_CHANCES[p.stealLevel] * 100) + '% (' + (state._stealProcsThisWave || 0) + '/' + getStealProcsCap(state.wave) + ')' : '0%'}`,
                     `弹射 ${p.ricochetCount}/${MAX_RICOCHET}`,
+                    `暴击 ${Math.round((p.critChance || 0) * 100)}% (x${CRIT_DAMAGE_MULT})`,
+                    `减伤 ${Math.round((p.damageReduction || 0) * 100)}%`,
+                    `移速 ${Math.round(p.speed)}`,
                 ]
                 lines.forEach((text, idx) => {
                     ctx.fillStyle = idx === 0 ? '#ff6b6b' : 'rgba(255,255,255,0.5)'
@@ -5325,12 +5804,10 @@
                 if (state.flashRed > 0) {
                     ctx.fillStyle = 'rgba(0,230,90,' + (state.flashRed * 0.45).toFixed(3) + ')'
                     ctx.fillRect(0, 0, canvasW, canvasH)
-                    state.flashRed -= 0.04
-                    if (state.flashRed < 0) state.flashRed = 0
                 }
                 // ---- 狂暴警告文字 ----
                 if (state.enrageWarnTimer > 0) {
-                    const wa = Math.min(1, state.enrageWarnTimer / 0.6) * (0.75 + 0.25 * Math.sin(performance.now() / 120 * 5))
+                    const wa = Math.min(1, state.enrageWarnTimer / 0.6) * (0.75 + 0.25 * Math.sin(nowMs / 120 * 5))
                     ctx.globalAlpha = wa
                     ctx.font = 'bold 44px sans-serif'
                     ctx.textAlign = 'center'
@@ -5338,10 +5815,9 @@
                     ctx.shadowColor = '#ff3b3b'
                     ctx.shadowBlur = 26
                     ctx.fillStyle = '#ff3b3b'
-                    ctx.fillText('⚠ 母体狂暴！', canvasW / 2, canvasH * 0.28)
+                    ctx.fillText(state.enrageWarnText || '⚠ 首领狂暴！', canvasW / 2, canvasH * 0.28)
                     ctx.shadowBlur = 0
                     ctx.globalAlpha = 1.0
-                    state.enrageWarnTimer -= 1 / 60
                 }
             }
 
@@ -5350,31 +5826,42 @@
                 // 所有存活 Boss 的血条，maxHp 从大到小、从上往下排列
                 const bosses = state.enemies.filter(e => e.isBoss).sort((a, b) => b.maxHp - a.maxHp)
                 if (bosses.length === 0) {
-                    bossBar.style.display = 'none'
+                    if (bossBar.style.display !== 'none') {
+                        bossBar.style.display = 'none'
+                        bossBar.innerHTML = ''
+                        bossBar._lastHtml = ''
+                    }
                     return
                 }
-                bossBar.style.display = 'flex'
-                bossBar.innerHTML = ''
+                // 拼装 HTML 后与上次比较，内容没变化就不写 DOM（避免每帧重建节点）
+                let html = ''
                 bosses.forEach(b => {
-                    const row = document.createElement('div')
-                    row.className = 'boss-bar-row'
                     const name = b.bossName || '👑 首领'
                     const pct = Math.max(0, Math.min(100, b.hp / b.maxHp * 100))
                     // 霸体条（无数值）：有霸体上限才显示
                     const armorPct = b.maxArmor > 0 ? Math.max(0, Math.min(100, b.armor / b.maxArmor * 100)) : 0
-                    row.innerHTML =
+                    html +=
+                        `<div class="boss-bar-row">` +
                         `<span class="boss-bar-name">${name}</span>` +
                         `<div class="boss-bar-track"><div class="boss-bar-fill" style="width:${pct.toFixed(1)}%"></div></div>` +
                         `<span class="boss-bar-hp">${Math.max(0, Math.ceil(b.hp))} / ${b.maxHp}</span>` +
-                        (b.maxArmor > 0 ? `<div class="boss-bar-armor"><div class="boss-bar-armor-fill" style="width:${armorPct.toFixed(1)}%"></div></div>` : '')
-                    bossBar.appendChild(row)
+                        (b.maxArmor > 0 ? `<div class="boss-bar-armor"><div class="boss-bar-armor-fill" style="width:${armorPct.toFixed(1)}%"></div></div>` : '') +
+                        `</div>`
                 })
+                if (bossBar._lastHtml !== html || bossBar.style.display !== 'flex') {
+                    bossBar.style.display = 'flex'
+                    bossBar.innerHTML = html
+                    bossBar._lastHtml = html
+                }
             }
 
             function updateUI() {
                 const p = state.player
                 waveDisplay.textContent = state.wave
                 totalKillsDisplay.textContent = p.totalKills
+                if (dodgeDisplay) {
+                    dodgeDisplay.textContent = p.dodgeTimer > 0 ? '闪避中' : (p.dodgeCooldown > 0 ? p.dodgeCooldown.toFixed(1) + 's' : '就绪')
+                }
                 // 右上角状态栏：整数显示
                 const hpShown = Math.floor(p.hp)
                 hpDisplay.textContent = `${hpShown}/${p.maxHp}`
@@ -5390,6 +5877,7 @@
                 const hpPct = Math.max(0, Math.min(100, p.hp / p.maxHp * 100))
                 playerHpFill.style.width = hpPct.toFixed(1) + '%'
                 playerHpText.textContent = `${p.hp.toFixed(2)}/${p.maxHp}`
+                updateUnlockTargetUI()
                 updateBossBar()
             }
 
@@ -5422,60 +5910,168 @@
             }
 
             /* ---- 枪械管理 ---- */
-            // 武器解锁判定（击杀数 + 波数；解锁过一次即永久记录保留）
+            // 武器解锁判定：无 unlock 字段的武器（手枪）为初始武器，始终可用；
+            // 其余按历史最高击杀 / 最高波次判定，解锁后永久记录保留
+            const newUnlockTips = []
             function isGunUnlocked(gun) {
                 if (!gun.unlock) return true
                 if (state._unlockedGuns.has(gun.id)) return true
-                if (state.player.totalKills >= (gun.unlock.kills || 0) && state.highestWave >= (gun.unlock.wave || 0)) {
+                if (state.highestKills >= (gun.unlock.kills || 0) && state.highestWave >= (gun.unlock.wave || 0)) {
                     state._unlockedGuns.add(gun.id)
+                    newUnlockTips.push(gun.name)
                     saveRecord()
                     return true
                 }
                 return false
             }
 
+            // 距离解锁最近的武器（全部解锁时返回 null）
+            function getUnlockTarget() {
+                const p = state.player
+                const killsNow = Math.max(state.highestKills || 0, p.totalKills || 0)
+                const waveNow = Math.max(state.highestWave || 0, state.wave || 0)
+                let best = null
+                let bestScore = -1
+                for (const gun of GUNS) {
+                    if (!gun.unlock) continue
+                    if (state._unlockedGuns.has(gun.id)) continue
+                    const reqK = gun.unlock.kills || 0
+                    const reqW = gun.unlock.wave || 0
+                    const kRatio = reqK > 0 ? Math.min(1, killsNow / reqK) : 1
+                    const wRatio = reqW > 0 ? Math.min(1, waveNow / reqW) : 1
+                    const progress = Math.min(kRatio, wRatio)
+                    if (progress > bestScore) {
+                        bestScore = progress
+                        best = { gun, reqK, reqW, killsNow, waveNow, progress }
+                    }
+                }
+                return best
+            }
+
+            // 刷新 HUD 解锁目标；所有武器解锁后隐藏
+            function updateUnlockTargetUI() {
+                const t = getUnlockTarget()
+                if (!t) {
+                    unlockTargetDisplay.style.display = 'none'
+                    return
+                }
+                const gun = t.gun
+                const done = t.progress >= 1
+                const parts = ['🎯 解锁目标：' + (gun.icon || '🔫') + ' ' + gun.name]
+                if (t.reqK > 0) parts.push('击杀 ' + Math.min(t.killsNow, t.reqK) + '/' + t.reqK)
+                if (t.reqW > 0) parts.push('波次 ' + Math.min(t.waveNow, t.reqW) + '/' + t.reqW)
+                parts.push(done ? '已达成（结算后解锁）' : '进度 ' + Math.floor(t.progress * 100) + '%')
+                unlockTargetDisplay.textContent = parts.join(' ｜ ')
+                unlockTargetDisplay.style.display = 'block'
+                if (unlockTargetDisplay.classList && unlockTargetDisplay.classList.toggle) {
+                    unlockTargetDisplay.classList.toggle('done', done)
+                }
+            }
+
+            // 同步首页武器卡片选中状态与徽标文案
+            function updateHomeSelectionUI() {
+                if (gunList && gunList.querySelectorAll) {
+                    gunList.querySelectorAll('.gun-card').forEach(c => {
+                        if (c.dataset && c.dataset.locked === '1') return
+                        const isSel = !!(state.homeSelectedGun && c.dataset && c.dataset.gunId === state.homeSelectedGun.id)
+                        if (c.classList && c.classList.toggle) c.classList.toggle('selected', isSel)
+                        else if (c.classList) { if (isSel) c.classList.add('selected'); else c.classList.remove('selected') }
+                        const b = c.querySelector ? c.querySelector('.badge') : null
+                        if (b) b.textContent = isSel ? '已选' : '选择'
+                    })
+                }
+                if (homeSelectedTip) {
+                    homeSelectedTip.textContent = state.homeSelectedGun
+                        ? '当前选择：' + (state.homeSelectedGun.icon || '🔫') + ' ' + state.homeSelectedGun.name
+                        : '请选择一把武器'
+                }
+            }
+
+            // 未解锁武器的条件进度文案
+            function gunUnlockReqText(gun, killsNow, waveNow) {
+                const reqK = (gun.unlock && gun.unlock.kills) || 0
+                const reqW = (gun.unlock && gun.unlock.wave) || 0
+                const parts = []
+                if (reqK > 0) parts.push('最高击杀 ' + Math.min(killsNow, reqK) + '/' + reqK)
+                if (reqW > 0) parts.push('最高波次 ' + Math.min(waveNow, reqW) + '/' + reqW)
+                return parts.length ? '🔒 ' + parts.join(' · ') : ''
+            }
+
             function renderHomeList() {
                 gunList.innerHTML = ''
+                // 已解锁武器用于默认选中；未解锁武器灰显展示解锁条件与进度
+                const unlockedGuns = GUNS.filter(isGunUnlocked)
+                const unlockedIds = new Set(unlockedGuns.map(g => g.id))
+                const killsNow = Math.max(state.highestKills || 0, state.player.totalKills || 0)
+                const waveNow = Math.max(state.highestWave || 0, state.wave || 0)
                 // 武器管理按钮：解锁奥特曼武器后才显示
                 const ultraGun = GUNS.find(g => g.id === 'ultraman')
                 btnManageGuns.style.display = (ultraGun && isGunUnlocked(ultraGun)) ? 'inline-block' : 'none'
-                // 未解锁武器直接隐藏（当前默认全部解锁）
-                const unlockedGuns = GUNS.filter(isGunUnlocked)
-                unlockedGuns.forEach(gun => {
+                // 新解锁提示（仅提示本次真正解锁的武器）
+                if (newUnlockTips.length > 0) {
+                    const tip = document.createElement('div')
+                    tip.className = 'unlock-tip'
+                    tip.textContent = '🔓 新武器解锁：' + newUnlockTips.join('、')
+                    gunList.prepend(tip)
+                    newUnlockTips.length = 0
+                }
+                GUNS.forEach(gun => {
+                    const locked = !!gun.unlock && !unlockedIds.has(gun.id)
                     const card = document.createElement('div')
-                    card.className = 'gun-card'
-                    if (state.homeSelectedGun && state.homeSelectedGun.id === gun.id) card.classList.add('selected')
-                    card.innerHTML = `
-                <div class="icon">${gun.icon || '🔫'}</div>
-                <div class="info">
-                  <div class="name">${gun.name}</div>
-                  <div class="desc">${gun.desc || ''}</div>
+                    card.className = 'gun-card' + (locked ? ' locked' : '')
+                    card.dataset.gunId = gun.id
+                    card.dataset.locked = locked ? '1' : '0'
+                    let statsHtml = ''
+                    if (!locked) {
+                        const magText = (gun.magSize > 0)
+                            ? '弹夹 ' + gun.magSize + (gun.reloadTime ? ' · 换弹 ' + gun.reloadTime + 's' : '')
+                            : '∞ 弹药'
+                        statsHtml = `
                   <div class="stats">
                     <span>⚔ ${gun.atk}</span>
                     <span>📐 ${gun.range}</span>
                     <span>⚡ ${gun.attackSpeed}</span>
-                    <span>🎯 ${gun.firePattern}</span>
-                  </div>
+                    <span>${magText}</span>
+                  </div>`
+                    }
+                    card.innerHTML = `
+                <div class="icon">${gun.icon || '🔫'}</div>
+                <div class="info">
+                  <div class="name">${gun.name}</div>
+                  <div class="desc">${locked ? gunUnlockReqText(gun, killsNow, waveNow) : (gun.desc || '')}</div>${statsHtml}
                 </div>
-                <div class="badge">选择</div>
+                <div class="badge">${locked ? '未解锁' : '选择'}</div>
               `
-                    card.addEventListener('click', () => {
-                        // 选中枪械（高亮），点击开始按钮才进入游戏
-                        state.homeSelectedGun = gun
-                        gunList.querySelectorAll('.gun-card').forEach(c => c.classList.remove('selected'))
-                        card.classList.add('selected')
-                    })
+                    if (!locked) {
+                        card.addEventListener('click', () => {
+                            // 选中枪械（高亮），点击开始按钮才进入游戏
+                            state.homeSelectedGun = gun
+                            updateHomeSelectionUI()
+                        })
+                    }
                     gunList.appendChild(card)
                 })
                 // 默认选中第一把已解锁的枪（防止选中未解锁武器）
                 if (!state.homeSelectedGun || !isGunUnlocked(state.homeSelectedGun)) {
-                    if (unlockedGuns.length > 0) {
-                        state.homeSelectedGun = unlockedGuns[0]
-                        const first = gunList.querySelector('.gun-card')
-                        if (first) first.classList.add('selected')
-                    } else {
-                        state.homeSelectedGun = null
-                    }
+                    state.homeSelectedGun = unlockedGuns.length > 0 ? unlockedGuns[0] : null
+                }
+                updateHomeSelectionUI()
+                updateUnlockTargetUI()
+            }
+
+            // URL 后门：带 ?unlockall=1（或 #unlockall）打开页面时解锁全部武器并写入存档
+            function applyUrlUnlockBackdoor() {
+                try {
+                    const params = new URLSearchParams(window.location.search || '')
+                    const flag = params.get('unlockall')
+                    const hash = (window.location.hash || '').toLowerCase()
+                    const enabled = (flag !== null && flag !== '0' && flag !== 'false') || hash === '#unlockall'
+                    if (!enabled) return false
+                    for (const gun of GUNS) state._unlockedGuns.add(gun.id)
+                    saveRecord()
+                    return true
+                } catch (_) {
+                    return false
                 }
             }
 
@@ -5648,11 +6244,18 @@
             }
 
             /* ---- 选择枪械，启动游戏 ---- */
+            let startWaveTimer = null // 开局延迟启动首波的定时器（回首页/重开时需要清理）
             function selectGun(gun) {
                 initAudio()
+                if (startWaveTimer) {
+                    clearTimeout(startWaveTimer)
+                    startWaveTimer = null
+                }
 
                 state.selectedGun = gun
                 const p = state.player
+                // 每局重置基础属性（升级带来的生命上限等增益不跨局继承）
+                p.maxHp = BASE_MAX_HP
                 p.atk = gun.atk
                 p.range = gun.range
                 p.attackSpeed = gun.attackSpeed
@@ -5673,12 +6276,37 @@
                 p.parallelCount = 0
                 p.scatterCount = 0
                 p.ricochetCount = 0
+                p.damageReduction = 0
+                p.critChance = 0
+                p.burnLevel = 0
+                p.critDamageMult = CRIT_DAMAGE_MULT
+                p.sgBurnLevel = 0
+                p.longBarrelLevel = 0
+                p.burstShellLevel = 0
+                p.sgShotCounter = 0
+                p.preciseShotLevel = 0
+                p.armorPiercerLevel = 0
+                p.highExplosiveLevel = 0
+                p.quickSpinLevel = 0
+                p.gatlingBurstLevel = 0
+                p.gatlingBurstCounter = 0
+                p.lightweightLevel = 0
+                p._stealHealAccum = 0
+                p._stealTextTimer = 0
+                p.speed = BASE_PLAYER_SPEED
                 p.hurtFlashTimer = 0
+                p.invulnTimer = 0
+                p.dodgeTimer = 0
+                p.dodgeCooldown = 0
+                p.dodgeRemain = 0
+                p.dodgeDirX = 1
+                p.dodgeDirY = 0
+                p.dodgeGhostTimer = 0
                 // 武器类型 + 弹夹初始化
                 p.gunType = gun.gunType || 'pistol'
                 p.magSize = gun.magSize || 0
                 p.magAmmo = p.magSize > 0 ? p.magSize : 0
-                p.magSizeBonus = 0
+                p.magSizePct = 0
                 p.reloading = false
                 p.reloadTimer = 0
                 p.reloadTimeMult = 1
@@ -5698,11 +6326,15 @@
                 state.currentWaveId = 0
                 state.waveSpawned = 0
                 state.waveKilled = 0
+                state._stealProcsThisWave = 0
 
                 homeOverlay.style.display = 'none'
+                ui.classList.remove('home-mode')
                 manageOverlay.style.display = 'none'
                 editOverlay.style.display = 'none'
                 pauseOverlay.style.display = 'none'
+                gameOverOverlay.style.display = 'none'
+                upgradeOverlay.style.display = 'none'
                 state.gamePaused = false
                 p.x = worldW / 2
                 p.y = worldH / 2
@@ -5741,11 +6373,15 @@
                 p.targetAngle = 0
                 p.facingDir = { x: 1, y: 0 }
                 updateUI()
-                setTimeout(() => { if (!state.gameOver) startWave() }, 100)
+                startWaveTimer = setTimeout(() => {
+                    startWaveTimer = null
+                    if (!state.gameOver && state.selectedGun) startWave()
+                }, 100)
             }
 
             /* ─── 游戏结束 ────────────────────────── */
             function gameOver() {
+                if (state.gameOver) return // 防止同帧多伤害源重复触发结算/存档
                 state.gameOver = true
                 state.gamePaused = false
                 pauseOverlay.style.display = 'none'
@@ -5756,10 +6392,23 @@
                 goKills.textContent = state.player.totalKills
                 goHighestWave.textContent = state.highestWave
                 goHighestKills.textContent = state.highestKills
+                updateUI()
                 gameOverOverlay.style.display = 'flex'
             }
 
             function restartGame() {
+                // 记录本局最高波次 / 击杀（中途回到首页也计入武器解锁判定）
+                let recordChanged = false
+                if (state.wave > state.highestWave) { state.highestWave = state.wave; recordChanged = true }
+                if (state.player.totalKills > state.highestKills) { state.highestKills = state.player.totalKills; recordChanged = true }
+                if (recordChanged) saveRecord()
+                // 清理开局定时器并取消当前武器：回到首页后 update/render 立即停止（不再后台刷怪/弹升级）
+                if (startWaveTimer) {
+                    clearTimeout(startWaveTimer)
+                    startWaveTimer = null
+                }
+                state.selectedGun = null
+                state._renderedOnce = false
                 state.gameOver = false
                 state.paused = false
                 state.gamePaused = false
@@ -5784,6 +6433,7 @@
                 state.currentWaveId = 0
                 state.waveSpawned = 0
                 state.waveKilled = 0
+                state._stealProcsThisWave = 0
                 pauseOverlay.style.display = 'none'
 
                 const p = state.player
@@ -5796,7 +6446,15 @@
                 camY = clamp(p.y - canvasH / 2, 0, Math.max(0, worldH - canvasH))
                 state.targetX = worldW / 2
                 state.targetY = worldH / 2
+                p.maxHp = BASE_MAX_HP
                 p.hp = p.maxHp
+                p.invulnTimer = 0
+                p.dodgeTimer = 0
+                p.dodgeCooldown = 0
+                p.dodgeRemain = 0
+                p.dodgeDirX = 1
+                p.dodgeDirY = 0
+                p.dodgeGhostTimer = 0
                 p.totalKills = 0
                 p.currentKills = 0
                 p.level = 1
@@ -5814,10 +6472,30 @@
                 p.parallelCount = 0
                 p.scatterCount = 0
                 p.ricochetCount = 0
+                p.damageReduction = 0
+                p.critChance = 0
+                p.burnLevel = 0
+                p.critDamageMult = CRIT_DAMAGE_MULT
+                p.sgBurnLevel = 0
+                p.longBarrelLevel = 0
+                p.burstShellLevel = 0
+                p.sgShotCounter = 0
+                p.preciseShotLevel = 0
+                p.armorPiercerLevel = 0
+                p.highExplosiveLevel = 0
+                p.quickSpinLevel = 0
+                p.gatlingBurstLevel = 0
+                p.gatlingBurstCounter = 0
+                p.lightweightLevel = 0
+                p._stealHealAccum = 0
+                p._stealTextTimer = 0
+                p.speed = BASE_PLAYER_SPEED
+                p.magSizePct = 0
                 p.hurtFlashTimer = 0
                 updateUI()
 
                 homeOverlay.style.display = 'flex'
+                ui.classList.add('home-mode')
                 gameOverOverlay.style.display = 'none'
                 upgradeOverlay.style.display = 'none'
                 manageOverlay.style.display = 'none'
@@ -5878,6 +6556,13 @@
 
             document.addEventListener('keydown', (e) => {
                 if (KEY_MAP[e.key]) state.keys[KEY_MAP[e.key]] = true
+                if (e.code === 'Space' || e.key === ' ') {
+                    // 空格闪避：仅在有效对局中触发，阻止页面滚动
+                    if (state.selectedGun && !state.gameOver && !state.gamePaused && !state.paused) {
+                        e.preventDefault()
+                        if (!e.repeat) triggerDodge()
+                    }
+                }
                 if (e.key === 'x' || e.key === 'X') {
                     if (canTogglePause()) togglePause()
                 }
@@ -5899,10 +6584,6 @@
                         return
                     }
                     // 2. 弹窗：关闭（原有职责）
-                    if (configPanel.style.display === 'flex') {
-                        configPanel.style.display = 'none'
-                        return
-                    }
                     if (editOverlay.style.display === 'flex') {
                         editOverlay.style.display = 'none'
                         return
@@ -6012,21 +6693,6 @@
             })
             btnEditSave.addEventListener('click', saveEdit)
 
-            btnConfigToggle.addEventListener('click', () => {
-                const v = configPanel.style.display === 'none' ? 'flex' : 'none'
-                configPanel.style.display = v
-            })
-
-            btnConfigClose.addEventListener('click', () => {
-                configPanel.style.display = 'none'
-            })
-            speedMultSlider.addEventListener('input', () => {
-                speedMultVal.textContent = parseFloat(speedMultSlider.value).toFixed(2)
-            })
-            countOffsetSlider.addEventListener('input', () => {
-                countOffsetVal.textContent = countOffsetSlider.value
-            })
-
             /* ─── 游戏循环 ────────────────────────── */
             let lastTime = 0,
                 rafId = null
@@ -6034,25 +6700,34 @@
             function loop(time) {
                 const dt = Math.min((time - lastTime) / 1000, 0.05)
                 lastTime = time
-                update(dt)
-                render()
+                // 仅在游戏实际运行时 update/render；暂停、升级弹窗、结算、首页时跳过渲染以节省 CPU/电量
+                const running = !!(state.selectedGun && !state.paused && !state.gamePaused && !state.gameOver)
+                if (running) update(dt)
+                if (running || !state._renderedOnce) {
+                    render()
+                    state._renderedOnce = true
+                }
                 rafId = requestAnimationFrame(loop)
             }
 
             /* ─── 初始化 ──────────────────────────── */
-            // 读取存档
+            // 读取存档（最高波次 / 最高击杀 / 已解锁武器；新存档默认仅手枪可用）
             try {
                 const saved = localStorage.getItem(STORAGE_KEY)
                 if (saved) {
                     const data = JSON.parse(saved)
                     state.highestWave = data.highestWave || 0
                     state.highestKills = data.highestKills || 0
-                    state._unlockedGuns = new Set(GUNS.map(g => g.id))
+                    state._unlockedGuns = new Set(data.unlockedGuns || [])
                 }
             } catch (_) {}
 
+            // 隐藏后门：URL 带 ?unlockall=1 或 #unlockall 时直接解锁全部武器（无界面入口）
+            applyUrlUnlockBackdoor()
+
             resizeCanvas()
             homeOverlay.style.display = 'flex'
+            ui.classList.add('home-mode')
             manageOverlay.style.display = 'none'
             editOverlay.style.display = 'none'
             pauseOverlay.style.display = 'none'
